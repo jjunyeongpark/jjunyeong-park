@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: 1분 간격으로 5번 받기
         run: |
@@ -39,7 +39,7 @@ jobs:
             echo "$t,$d,1,$k" >> "$f"
             echo "| $i | $t | $d | $k |" >> "$GITHUB_STEP_SUMMARY"
             echo "$i: $t  $d  1 USD = $k KRW"
-            [ "$i" -lt 5 ] && sleep 60
+            if [ "$i" -lt 5 ]; then sleep 60; fi
           done
 
       - name: 결과 저장 (커밋)
