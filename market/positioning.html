@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>오미 포지셔닝 맵 (팀) — 골목 전체 × 부모님 일행 맞춤</title>
+<title>오미 포지셔닝 맵 (팀) — 가게 비교 편의성 × 부모님 동행 배려도</title>
 <style>
   .viz-root {
     color-scheme: light;
@@ -68,7 +68,7 @@
 <div class="viz-root">
 <div class="wrap">
 
-  <h1>오미 포지셔닝 맵 (팀) — 골목 전체 × 부모님 일행 맞춤</h1>
+  <h1>오미 포지셔닝 맵 (팀) — 가게 비교 편의성 × 부모님 동행 배려도</h1>
   <p class="meta">팀 6조 · 박준영 정리 · 2026-12-01 · <b>팀 확인 전</b> · 가로축 박준영 · 양완수, 세로축 안시현 · 김여민, 점은 양완수 맵 참고 (7개)</p>
 
   <p class="headline">다들 <b>한 집씩, 정보 없이</b> 고릅니다. 오미는 <b>골목 9곳을 부모님 기준으로</b> 한 번에 보여 줍니다.</p>
@@ -81,22 +81,22 @@
       <span><svg width="12" height="12"><path d="M6 1 L11 10.5 L1 10.5 Z" fill="var(--mark)"/></svg>대체재</span>
     </div>
     <svg class="map" id="map" viewBox="0 0 800 540" role="img"
-         aria-label="포지셔닝 맵. 가로축은 한 집만 보는지 골목 전체를 보는지, 세로축은 부모님 모신 일행에게 맞는 정보가 있는지입니다. 오미만 오른쪽 위에 있습니다. 자세한 위치는 아래 표에 있습니다."></svg>
+         aria-label="포지셔닝 맵. 가로축은 가게 비교 편의성(한 집씩 따로 보는지, 골목 9곳을 나란히 비교하는지), 세로축은 부모님 동행 배려도(입식 · 주차 · 걷는 시간 · 인원별 주문 · 쉴 곳 정보가 있는지)입니다. 오미만 오른쪽 위에 있습니다. 자세한 위치는 아래 표에 있습니다."></svg>
   </div>
 
   <h2>두 축 — 손님이 줄 앞에서 따지는 것</h2>
   <table>
     <thead><tr><th>축</th><th>왼쪽 · 아래 (0)</th><th>오른쪽 · 위 (10)</th><th>왜 이 축인가</th><th>누구 축</th></tr></thead>
     <tbody>
-      <tr><td><b>가로 →</b> 한 번에 보는 가게 범위</td><td>가려던 한 집만 본다</td><td>골목 9곳을 나란히 본다</td><td>줄을 보고 옆집으로 옮긴 손님 (박 #53 #56), 옮긴 결과가 만족과 후회로 엇갈림 (안 #362 / #138 #365)</td><td>박준영 · 양완수</td></tr>
-      <tr><td><b>세로 ↑</b> 부모님 모신 일행에게 맞나</td><td>위치 · 영업시간만, 누구에게나 같은 정보</td><td>입식 / 좌식 · 주차 · 걷는 시간 · 인원별 주문 · 쉴 곳까지</td><td>좌식 · 신발 불편 (박 · 안), 인원별 주문 실랑이 (안 3건), 부모님 동행 1순위 손님 (<code>brand/segments.md</code>)</td><td>안시현 · 김여민</td></tr>
+      <tr><td><b>가로 →</b> 가게 비교 편의성</td><td>낮음: 가려던 한 집만 본다</td><td>높음: 골목 9곳을 나란히 비교한다</td><td>줄을 보고 옆집으로 옮긴 손님 (박 #53 #56), 옮긴 결과가 만족과 후회로 엇갈림 (안 #362 / #138 #365)</td><td>박준영 · 양완수</td></tr>
+      <tr><td><b>세로 ↑</b> 부모님 동행 배려도</td><td>낮음: 위치 · 영업시간만, 누구에게나 같은 정보</td><td>높음: 입식 / 좌식 · 주차 · 걷는 시간 · 인원별 주문 · 쉴 곳까지</td><td>좌식 · 신발 불편 (박 · 안), 인원별 주문 실랑이 (안 3건), 부모님 동행 1순위 손님 (<code>brand/segments.md</code>)</td><td>안시현 · 김여민</td></tr>
     </tbody>
   </table>
   <p class="note">눈금 0~10은 <b>순서를 보여 주는 판단 점수</b>입니다. 설문이나 측정으로 낸 숫자가 아니라서 1~2점 차이에는 의미를 두지 않습니다.</p>
 
   <h2>점마다 위치를 정한 이유</h2>
   <table id="tbl">
-    <thead><tr><th>이름</th><th>구분</th><th class="num">가로<br>골목 범위</th><th class="num">세로<br>일행 맞춤</th><th>위치 이유</th></tr></thead>
+    <thead><tr><th>이름</th><th>구분</th><th class="num">가로<br>가게 비교 편의성</th><th class="num">세로<br>부모님 동행 배려도</th><th>위치 이유</th></tr></thead>
     <tbody></tbody>
   </table>
 
@@ -113,8 +113,8 @@
   <table>
     <thead><tr><th>가져온 것</th><th>원래 맵</th></tr></thead>
     <tbody>
-      <tr><td>가로축 (한 집 ↔ 골목 전체)</td><td><code>박준영/market/my-positioning.html</code> · <code>양완수/market/my-positioning.html</code></td></tr>
-      <tr><td>세로축 (부모님 모신 일행에게 맞나)</td><td><code>안시현/market/positioning-map.md</code> · <code>김여민/market/my-positioning.html</code></td></tr>
+      <tr><td>가로축 (가게 비교 편의성: 한 집 ↔ 골목 전체)</td><td><code>박준영/market/my-positioning.html</code> · <code>양완수/market/my-positioning.html</code></td></tr>
+      <tr><td>세로축 (부모님 동행 배려도)</td><td><code>안시현/market/positioning-map.md</code> · <code>김여민/market/my-positioning.html</code></td></tr>
       <tr><td>점 7개와 위치 · 이유</td><td><code>양완수/market/my-positioning.html</code> (세로 기준이 "부모님 동행 배려"로 거의 같아 위치를 그대로 옮김)</td></tr>
     </tbody>
   </table>
@@ -124,7 +124,7 @@
 </div>
 
 <script>
-// x: 0 = 한 집만, 10 = 골목 9곳 / y: 0 = 누구에게나 같은 정보, 10 = 부모님 일행에 맞는 정보
+// x: 가게 비교 편의성 (0 = 한 집만, 10 = 골목 9곳 비교) / y: 부모님 동행 배려도 (0 = 누구에게나 같은 정보, 10 = 부모님 동행에 맞는 정보)
 const DATA = [
   { name: "오미 기획전", group: "우리", x: 8.8, y: 8.6, ours: true, sub: "9곳 비교 카드 · 입식 · 쉴 곳", lx: 0, ly: -34, anchor: "middle", sy: 40,
     why: "골목 9곳을 비교 카드 · 지도로 한 화면에 (팀 스펙 기능 1). 입식 / 좌식 · 주차 · 걷는 시간 · 쉴 곳 (기능 1 · 3). 만들고 시험하기 전이라 <b>목표 위치</b> (판단)." },
@@ -158,12 +158,12 @@ for (let i = 0; i <= 10; i += 5) {
 }
 el("line", { x1: L, x2: R, y1: B, y2: B, stroke: "var(--axis)", "stroke-width": 1.5 });
 el("line", { x1: L, x2: L, y1: T, y2: B, stroke: "var(--axis)", "stroke-width": 1.5 });
-txt("한 집만 본다", { x: L, y: B + 22, class: "tick" });
-txt("골목 9곳을 본다 →", { x: R, y: B + 22, class: "tick", "text-anchor": "end" });
-txt("한 번에 보는 가게 범위", { x: (L + R) / 2, y: B + 50, class: "axis-title", "text-anchor": "middle" });
-txt("부모님 일행에 맞음 ↑", { x: L + 8, y: T + 14, class: "tick" });
-txt("누구에게나 같은 정보", { x: L + 8, y: B - 8, class: "tick" });
-const yt = txt("부모님 모신 일행에게 맞나", { x: 0, y: 0, class: "axis-title", "text-anchor": "middle" });
+txt("낮음 · 한 집만", { x: L, y: B + 22, class: "tick" });
+txt("높음 · 골목 9곳 비교 →", { x: R, y: B + 22, class: "tick", "text-anchor": "end" });
+txt("가게 비교 편의성", { x: (L + R) / 2, y: B + 50, class: "axis-title", "text-anchor": "middle" });
+txt("높음 ↑", { x: L + 8, y: T + 14, class: "tick" });
+txt("낮음", { x: L + 8, y: B - 8, class: "tick" });
+const yt = txt("부모님 동행 배려도", { x: 0, y: 0, class: "axis-title", "text-anchor": "middle" });
 yt.setAttribute("transform", `translate(40 ${(T + B) / 2}) rotate(-90)`);
 
 const tip = document.getElementById("tip");
