@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>포지셔닝 맵 — 박준영 (한 집 ↔ 골목 전체 × 수고)</title>
+<style>
+  .viz-root {
+    color-scheme: light;
+    --surface-0: #f4f3f0;
+    --surface-1: #fcfcfb;
+    --text-primary: #0b0b0b;
+    --text-secondary: #52514e;
+    --text-muted: #85847f;
+    --grid: #e4e3df;
+    --axis: #b9b8b2;
+    --mark: #6b6a66;
+    --ours: #2a78d6;
+    --ours-soft: rgba(42,120,214,.08);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) .viz-root {
+      color-scheme: dark;
+      --surface-0: #121211;
+      --surface-1: #1a1a19;
+      --text-primary: #f0efec;
+      --text-secondary: #c3c2b7;
+      --text-muted: #8d8c85;
+      --grid: #2c2c2a;
+      --axis: #4a4a46;
+      --mark: #a9a8a0;
+      --ours: #3987e5;
+      --ours-soft: rgba(57,135,229,.12);
+    }
+  }
+  :root[data-theme="dark"] .viz-root {
+    color-scheme: dark;
+    --surface-0: #121211; --surface-1: #1a1a19;
+    --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #8d8c85;
+    --grid: #2c2c2a; --axis: #4a4a46; --mark: #a9a8a0;
+    --ours: #3987e5; --ours-soft: rgba(57,135,229,.12);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  .viz-root {
+    background: var(--surface-0); color: var(--text-primary);
+    font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+    line-height: 1.55; padding: 32px 20px 48px; min-height: 100vh;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; }
+  h1 { font-size: 26px; margin: 0 0 6px; letter-spacing: -.01em; }
+  h2 { font-size: 18px; margin: 36px 0 10px; }
+  .meta { color: var(--text-secondary); font-size: 14px; margin: 0 0 18px; }
+  .headline {
+    background: var(--surface-1); border-left: 4px solid var(--ours);
+    padding: 14px 18px; border-radius: 6px; font-size: 17px; margin: 0 0 18px;
+  }
+  .card { background: var(--surface-1); border-radius: 10px; padding: 18px 18px 10px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 18px; font-size: 14px; color: var(--text-secondary); margin: 0 0 6px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend svg { overflow: visible; }
+  svg.map { width: 100%; height: auto; display: block; }
+  .tick { font-size: 12px; fill: var(--text-muted); }
+  .axis-title { font-size: 14px; fill: var(--text-secondary); font-weight: 600; }
+  .pt-label { font-size: 13px; fill: var(--text-primary); pointer-events: none; }
+  .pt-label.ours { font-weight: 700; font-size: 15px; }
+  .pt-sub { font-size: 11px; fill: var(--text-muted); pointer-events: none; }
+  .hit { fill: transparent; cursor: pointer; }
+  .tip {
+    position: fixed; pointer-events: none; z-index: 10; max-width: 300px;
+    background: var(--surface-1); color: var(--text-primary);
+    border: 1px solid var(--axis); border-radius: 8px; padding: 10px 12px;
+    font-size: 13px; box-shadow: 0 4px 16px rgba(0,0,0,.15); display: none;
+  }
+  .tip b { display: block; margin-bottom: 2px; }
+  .tip .g { color: var(--text-muted); font-size: 12px; }
+  table { width: 100%; border-collapse: collapse; background: var(--surface-1); border-radius: 10px; overflow: hidden; font-size: 14px; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+  th { color: var(--text-secondary); font-weight: 600; background: var(--surface-1); }
+  td.num { text-align: center; white-space: nowrap; }
+  tr.ours td { background: var(--ours-soft); font-weight: 600; }
+  .dot-key { display: inline-block; width: 10px; height: 10px; margin-right: 6px; vertical-align: 0; }
+  ul { padding-left: 20px; margin: 6px 0; }
+  li { margin: 3px 0; }
+  .note { color: var(--text-secondary); font-size: 14px; }
+  code { font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="viz-root">
+<div class="wrap">
+
+  <h1>포지셔닝 맵 — 한 집 ↔ 골목 전체 × 수고</h1>
+  <p class="meta">박준영 · 2026-12-01 · <b>팀 확인 전</b> · 점 = <code>박준영/market/my-competitors.md</code>의 이름 15개 + 오미</p>
+
+  <p class="headline">다들 <b>한 집씩</b> 보여 줍니다. 오미는 <b>골목 전체를, 쉽게</b> 보여 줍니다.</p>
+
+  <div class="card">
+    <div class="legend" aria-hidden="true">
+      <span><svg width="12" height="12"><circle cx="6" cy="6" r="5" fill="var(--ours)"/></svg>오미 (우리, 목표 위치)</span>
+      <span><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="var(--mark)"/></svg>직접 경쟁</span>
+      <span><svg width="12" height="12"><rect x="1.5" y="1.5" width="9" height="9" rx="1" fill="var(--mark)"/></svg>간접 경쟁</span>
+      <span><svg width="12" height="12"><path d="M6 1 L11 10.5 L1 10.5 Z" fill="var(--mark)"/></svg>대체재</span>
+    </div>
+    <svg class="map" id="map" viewBox="0 0 800 540" role="img"
+         aria-label="포지셔닝 맵. 가로축은 한 집만 보는지 골목 전체를 보는지, 세로축은 수고가 많은지 적은지입니다. 오미만 오른쪽 위에 있습니다. 자세한 위치는 아래 표에 있습니다."></svg>
+  </div>
+
+  <h2>두 축 — 손님이 줄 앞에서 따지는 것</h2>
+  <table>
+    <thead><tr><th>축</th><th>왼쪽 · 아래 (0)</th><th>오른쪽 · 위 (10)</th><th>왜 이 축인가</th></tr></thead>
+    <tbody>
+      <tr><td><b>가로 →</b> 한 번에 보는 가게 범위</td><td>가려던 한 집만 본다</td><td>골목 가게 전체를 나란히 본다</td><td>줄을 보고 옆집으로 옮긴 리뷰 (#53 #56), 팀 JTBD "기다릴지 옆집으로 옮길지 바로 정하기" (<code>bm/value.md</code> J)</td></tr>
+      <tr><td><b>세로 ↑</b> 알아보는 수고</td><td>미리 찾아 읽거나 물어봐야 한다</td><td>아무것도 안 해도 되거나 바로 된다</td><td>블로그를 찾아 읽고 왔다가 실망 (#24), 그냥 기다린 리뷰 (#25 #34)</td></tr>
+    </tbody>
+  </table>
+  <p class="note">눈금 0~10은 <b>순서를 보여 주는 판단 점수</b>입니다. 가게 수(1곳 · 1~2곳 · 9곳)처럼 셀 수 있는 것만 근거로 적었고, 나머지는 (판단)으로 표시했습니다.</p>
+
+  <h2>점마다 위치를 정한 이유</h2>
+  <table id="tbl">
+    <thead><tr><th>이름</th><th>구분</th><th class="num">가로<br>골목 범위</th><th class="num">세로<br>수고 적음</th><th>위치 이유</th></tr></thead>
+    <tbody></tbody>
+  </table>
+
+  <h2>읽을 때 주의할 점</h2>
+  <ul class="note">
+    <li><b>오미는 "목표 위치"입니다.</b> 9곳 카드 · 가게 비교 페이지는 있지만, 덜 붐비는 시간표는 아직 만드는 중입니다 (<code>박준영/spec/my-spec.md</code> 3번).</li>
+    <li><b>카카오 '곳곳'이 오미 다음으로 가깝습니다.</b> 골목 하나를 QR로 통째로 안내하지만, 공주 사례이고 광주에서 하는지는 조사 필요입니다 (<code>raw-search.md</code> 2-2, 요약만 확인).</li>
+    <li>맛집노트 · 공식 관광 안내는 내 경쟁 표에 없어서 <b>넣지 않았습니다.</b> 넣으려면 <code>my-competitors.md</code>에 먼저 추가해야 합니다.</li>
+    <li>리뷰 번호(#)는 <code>박준영/오리탕/naver-reviews/reviews.csv</code>(네이버 지도 리뷰 198건, 조회일 2026-11-17)의 번호입니다.</li>
+  </ul>
+
+  <h2>팀원은 다른 축으로</h2>
+  <p class="note">같은 축이면 나란히 열어도 비교가 안 됩니다. 이번에 이야기한 축 가운데 아래를 나눠 그려 보고, 오미가 가장 잘 보이는 한 장을 고르면 좋겠습니다 (제안).</p>
+  <table>
+    <thead><tr><th>제안 축 (가로 × 세로)</th><th>한 줄 메시지</th></tr></thead>
+    <tbody>
+      <tr><td><b>박준영 (이 그림)</b> — 한 집 ↔ 골목 전체 × 수고</td><td>다들 한 집씩, 오미는 골목 전체를 쉽게</td></tr>
+      <tr><td>시간 (빨리 먹나) × 수고</td><td>기다리기는 편하지만 느리고, 알아보기는 빠르지만 귀찮다</td></tr>
+      <tr><td>우리 가족 맞춤 (인원 · 부모님) × 수고</td><td>정보는 어디에나 있지만, 우리 가족에게 맞춰 주는 건 오미</td></tr>
+      <tr><td>실패하지 않음 × 수고</td><td>처음 온 가족에게 "단골 역할"을 오미가 한다</td></tr>
+    </tbody>
+  </table>
+
+</div>
+<div class="tip" id="tip" role="tooltip"></div>
+</div>
+
+<script>
+// x: 0 = 한 집만, 10 = 골목 전체 / y: 0 = 수고 많음, 10 = 수고 적음
+// lx, ly: 라벨 위치 (점 기준 픽셀), anchor: 라벨 정렬
+const DATA = [
+  { name: "오미", group: "우리", x: 9.2, y: 8.8, ours: true, lx: -26, ly: -4, anchor: "end",
+    why: "골목 9곳을 같은 크기 카드로 한 화면에 보여 준다 (9곳, <code>my-spec.md</code> 제약 2). 휴대폰으로 한 페이지만 열면 된다 (판단). 덜 붐비는 시간표는 아직 만드는 중이라 <b>목표 위치</b>입니다." },
+  { name: "네이버 지도", group: "직접", x: 3.2, y: 5.2, lx: 10, ly: 4,
+    why: "검색하면 여러 집이 나오지만 자세한 정보는 한 번에 한 가게씩 본다 (판단). 앱은 익숙하지만 가게마다 눌러 봐야 한다 (판단)." },
+  { name: "카카오맵", group: "직접", x: 3.8, y: 4.4, lx: 10, ly: 4,
+    why: "네이버 지도와 같은 방식으로 보았다 (판단). 실제 기능은 조사 필요." },
+  { name: "원격 줄서기 앱", group: "직접", x: 1.0, y: 3.8, lx: 10, ly: 4,
+    why: "등록한 한 가게의 줄만 본다 (판단). 앱 설치 · 등록이 필요하다 (판단). 리뷰 198건 중 언급 0건." },
+  { name: "블로그 후기", group: "간접", x: 2.6, y: 1.8, lx: 10, ly: 4,
+    why: "대부분 한 집 후기, 정리 글은 몇 집을 묶는다 (판단). 찾아서 읽어야 하고, 믿고 왔다가 실망한 리뷰가 있다 (#24)." },
+  { name: "TV 방송", group: "간접", x: 0.8, y: 2.6, lx: 10, ly: 4,
+    why: "방송에 나온 한 집만 소개한다 (#56). 미리 방송을 봐야 한다 (판단)." },
+  { name: "지인 · 현지인 추천", group: "간접", x: 1.5, y: 6.2, lx: 10, ly: 4,
+    why: "아는 집 하나를 추천한다 (판단). 물어보면 바로 답을 듣는다 (판단). 추천으로 온 손님 10건 (<code>my-journey.md</code>)." },
+  { name: "광주 동구 × 네이버", group: "간접", x: 5.8, y: 4.6, lx: 10, ly: 4,
+    why: "축제 손님에게 주변 가게를 묶어 안내한다 (요약만 확인). 네이버 앱 안에서 찾아야 한다 (판단). 동명동 사업이라 오리탕 골목은 대상이 아니다." },
+  { name: "카카오 '곳곳'", group: "간접", x: 7.0, y: 6.8, lx: 10, ly: 4,
+    why: "골목 하나를 QR로 통째로 안내한다 (요약만 확인). 현장에서 QR만 찍으면 된다 (판단). 공주 사례이고 광주 진행은 조사 필요." },
+  { name: "그냥 줄 서서 기다린다", group: "대체", x: 0.5, y: 9.5, lx: 10, ly: 4,
+    why: "가려던 한 집만 본다. 아무것도 안 해도 된다. 1시간 넘게 기다린 리뷰 (#25), 20~30분 대기 (#34)." },
+  { name: "기다리다 포기하고 간다", group: "대체", x: 1.6, y: 8.7, lx: 10, ly: 4,
+    why: "다른 집을 비교하지 않고 떠난다 (#119). 알아보는 수고가 없다 (판단)." },
+  { name: "늘 가던 집에 간다", group: "대체", x: 0.5, y: 7.9, lx: 10, ly: 4,
+    why: "어릴 때부터 가던 한 집 (#188). 고민할 필요가 없다 (판단). 처음 온 손님에게는 없는 선택지다." },
+  { name: "현장에서 옆집으로 옮긴다", group: "대체", x: 3.0, y: 7.3, lx: 10, ly: 4,
+    why: "눈으로 본 옆집 1~2곳만 비교한다 (#42 #53 #56). 걸어가서 직접 봐야 한다 (판단)." },
+  { name: "포장해서 집에서 먹는다", group: "대체", x: 0.6, y: 5.5, lx: 10, ly: 4,
+    why: "한 집에서 포장한다 (#70 #144). 포장 주문하고 받아 가야 한다 (판단)." },
+  { name: "밥때를 피해 간다", group: "대체", x: 2.2, y: 4.8, lx: 10, ly: 4,
+    why: "가려던 한 집에 시간만 바꿔 간다 (#111 #160). 언제 한가한지 미리 맞춰야 한다 (판단)." },
+  { name: "가게에 전화해서 묻는다", group: "대체", x: 1.8, y: 3.1, lx: 10, ly: 4,
+    why: "한 집씩 전화해야 한다 (판단). 리뷰에 전화 언급 0건." },
+];
+
+const W = 800, H = 540, L = 76, R = 770, T = 24, B = 470;
+const sx = v => L + (R - L) * v / 10;
+const sy = v => B - (B - T) * v / 10;
+const NS = "http://www.w3.org/2000/svg";
+const svg = document.getElementById("map");
+const el = (tag, attrs, parent = svg) => {
+  const n = document.createElementNS(NS, tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  parent.appendChild(n); return n;
+};
+
+// 오른쪽 위 영역 살짝 강조
+el("rect", { x: sx(5), y: sy(10), width: sx(10) - sx(5), height: sy(5) - sy(10), fill: "var(--ours-soft)" });
+// 격자
+for (let i = 0; i <= 10; i += 5) {
+  el("line", { x1: sx(i), x2: sx(i), y1: T, y2: B, stroke: i === 5 ? "var(--axis)" : "var(--grid)", "stroke-width": 1, "stroke-dasharray": i === 5 ? "4 4" : "" });
+  el("line", { x1: L, x2: R, y1: sy(i), y2: sy(i), stroke: i === 5 ? "var(--axis)" : "var(--grid)", "stroke-width": 1, "stroke-dasharray": i === 5 ? "4 4" : "" });
+}
+// 축
+el("line", { x1: L, x2: R, y1: B, y2: B, stroke: "var(--axis)", "stroke-width": 1.5 });
+el("line", { x1: L, x2: L, y1: T, y2: B, stroke: "var(--axis)", "stroke-width": 1.5 });
+const txt = (s, attrs) => { const t = el("text", attrs); t.textContent = s; return t; };
+txt("한 집만 본다", { x: L, y: B + 22, class: "tick" });
+txt("골목 전체를 본다 →", { x: R, y: B + 22, class: "tick", "text-anchor": "end" });
+txt("한 번에 보는 가게 범위", { x: (L + R) / 2, y: B + 50, class: "axis-title", "text-anchor": "middle" });
+txt("수고 적음 ↑", { x: L - 10, y: T + 10, class: "tick", "text-anchor": "end" });
+txt("수고 많음", { x: L - 10, y: B, class: "tick", "text-anchor": "end" });
+const yt = txt("알아보는 수고", { x: 0, y: 0, class: "axis-title", "text-anchor": "middle" });
+yt.setAttribute("transform", `translate(18 ${(T + B) / 2}) rotate(-90)`);
+
+const tip = document.getElementById("tip");
+const show = (d, e) => {
+  tip.innerHTML = `<b>${d.name}</b><span class="g">${d.group === "우리" ? "우리 서비스" : d.group + (d.group === "대체" ? "재" : " 경쟁")} · 가로 ${d.x} · 세로 ${d.y}</span><div>${d.why}</div>`;
+  tip.style.display = "block"; move(e);
+};
+const move = e => {
+  const pad = 14, r = tip.getBoundingClientRect();
+  let x = e.clientX + pad, y = e.clientY + pad;
+  if (x + r.width > innerWidth - 8) x = e.clientX - r.width - pad;
+  if (y + r.height > innerHeight - 8) y = e.clientY - r.height - pad;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+};
+const hide = () => { tip.style.display = "none"; };
+
+// 점 (오미는 맨 위에 그리도록 마지막)
+[...DATA.filter(d => !d.ours), ...DATA.filter(d => d.ours)].forEach(d => {
+  const cx = sx(d.x), cy = sy(d.y);
+  const g = el("g", { tabindex: 0, role: "img", "aria-label": `${d.name}: 가로 ${d.x}, 세로 ${d.y}` });
+  if (d.ours) {
+    el("circle", { cx, cy, r: 17, fill: "none", stroke: "var(--ours)", "stroke-width": 2, "stroke-dasharray": "4 3" }, g);
+    el("circle", { cx, cy, r: 9, fill: "var(--ours)", stroke: "var(--surface-1)", "stroke-width": 2 }, g);
+  } else if (d.group === "직접") {
+    el("circle", { cx, cy, r: 5.5, fill: "var(--mark)", stroke: "var(--surface-1)", "stroke-width": 2 }, g);
+  } else if (d.group === "간접") {
+    el("rect", { x: cx - 5.5, y: cy - 5.5, width: 11, height: 11, rx: 1.5, fill: "var(--mark)", stroke: "var(--surface-1)", "stroke-width": 2 }, g);
+  } else {
+    el("path", { d: `M${cx} ${cy - 7} L${cx + 6.5} ${cy + 5} L${cx - 6.5} ${cy + 5} Z`, fill: "var(--mark)", stroke: "var(--surface-1)", "stroke-width": 2, "stroke-linejoin": "round" }, g);
+  }
+  const lab = txt(d.name, { x: cx + d.lx, y: cy + d.ly, class: "pt-label" + (d.ours ? " ours" : ""), "text-anchor": d.anchor || "start" });
+  g.appendChild(lab);
+  if (d.ours) g.appendChild(txt("목표 위치", { x: cx + d.lx, y: cy + d.ly + 16, class: "pt-sub", "text-anchor": "end" }));
+  const hit = el("circle", { cx, cy, r: 14, class: "hit" }, g);
+  g.addEventListener("mouseenter", e => show(d, e));
+  g.addEventListener("mousemove", move);
+  g.addEventListener("mouseleave", hide);
+  g.addEventListener("focus", () => { const b = hit.getBoundingClientRect(); show(d, { clientX: b.right, clientY: b.bottom }); });
+  g.addEventListener("blur", hide);
+});
+
+// 표
+const tb = document.querySelector("#tbl tbody");
+const order = { "우리": 0, "직접": 1, "간접": 2, "대체": 3 };
+[...DATA].sort((a, b) => order[a.group] - order[b.group]).forEach(d => {
+  const tr = document.createElement("tr");
+  if (d.ours) tr.className = "ours";
+  const label = d.group === "우리" ? "우리" : d.group === "대체" ? "대체재" : d.group + " 경쟁";
+  tr.innerHTML = `<td>${d.name}</td><td>${label}</td><td class="num">${d.x}</td><td class="num">${d.y}</td><td>${d.why}</td>`;
+  tb.appendChild(tr);
+});
+</script>
+</body>
+</html>
