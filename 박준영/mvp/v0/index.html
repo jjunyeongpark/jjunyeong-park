@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오미 v0 — 골목 9곳 지금 상태</title>
+<!--
+  오미 MVP v0 (팀 mvp/mvp.md 4절 "넣는다: 9곳 비교 카드")
+  데이터 출처 (팀 저장소 starlike2you/AXC_team6, 2026-12-02 복사, 새로 모으지 않음)
+   - 영업시간 · 쉬는 시간 · 휴무 · 확인일: 홈페이지/place-verification.mjs VERIFIED_STORES (checked 2026-11-25)
+   - 가게 이름 · 자리(입식): 홈페이지/map-places.js — "자리" 칸은 풍년오리탕만 있음
+   - 상태 계산: 홈페이지/visit-planning.mjs visitStatus() 로직을 옮김
+  시험용: 주소 뒤에 ?at=2026-12-05T15:30 을 붙이면 그 시각(한국 시간) 기준으로 계산합니다.
+-->
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:#f6f3ee;color:#222;line-height:1.4}
+  header{padding:14px 14px 8px}
+  h1{font-size:18px;margin:0}
+  .now{font-size:13px;color:#666;margin-top:4px}
+  main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:8px;padding:6px 10px}
+  .card{background:#fff;border:1px solid #e2ddd4;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:5px;min-width:0}
+  .name{font-weight:700;font-size:15px;word-break:keep-all}
+  .state{font-weight:700;font-size:14px;padding:2px 6px;border-radius:6px;align-self:flex-start}
+  .s-open{background:#e3f2e6;color:#1d6b32}
+  .s-break{background:#fff1d6;color:#8a5a00}
+  .s-closed{background:#eee;color:#555}
+  .s-unknown{background:#f1eef8;color:#5a4b85}
+  dl{margin:0;font-size:12.5px;display:grid;grid-template-columns:auto 1fr;gap:2px 6px}
+  dt{color:#777}
+  dd{margin:0;word-break:keep-all}
+  .todo{color:#a33}
+  footer{font-size:12px;color:#666;padding:12px 14px 20px}
+</style>
+</head>
+<body>
+<header>
+  <h1>오리탕 골목 9곳, 지금 상태</h1>
+  <div class="now" id="now"></div>
+</header>
+<main id="cards"></main>
+<footer>정보는 각 가게의 공개 시간표 기준입니다. 임시휴무 · 변동은 매장에 문의해 주세요.<br>수업용 기획안이며, 소개한 가게 · 판매처와 제휴하지 않았습니다</footer>
+<script>
+const regular=(open,close,lastOrder=null,extra={})=>({open,close,lastOrder,...extra});
+const firstMonday=[{weekday:1,nth:1}];
+// 순서: 팀 VERIFIED_STORES 순서 그대로 (순위 아님)
+const STORES=[
+ {name:'영미오리탕',seat:null,breakText:'주말 15:00–17:00',checked:'2026-11-25',schedule:regular('11:00','21:00','20:00',{monthlyClosed:firstMonday,breaks:[{days:[0,6],start:'15:00',end:'17:00'}]})},
+ {name:'태화오리탕',seat:null,breakText:'주말 15:30–16:30',checked:'2026-11-25',schedule:regular('11:00','22:00','21:00',{weekendOpen:'10:30',monthlyClosed:firstMonday,breaks:[{days:[0,6],start:'15:30',end:'16:30'}]})},
+ {name:'영양오리탕',seat:null,breakText:'안내 없음',checked:'2026-11-25',schedule:regular('11:00','22:00')},
+ {name:'풍년오리탕',seat:'입식',breakText:'안내 없음',checked:'2026-11-25',schedule:regular('11:00','21:00','20:30',{monthlyClosed:firstMonday})},
+ {name:'영일오리탕',seat:null,breakText:'안내 없음',checked:'2026-11-25',schedule:regular('10:00','21:00','20:30',{monthlyClosed:firstMonday})},
+ {name:'장성오리탕',seat:null,breakText:'안내 없음',checked:'2026-11-25',schedule:{temporaryClosed:true}},
+ {name:'현대오리탕',seat:null,breakText:'매일 14:00–17:00',checked:'2026-11-25',schedule:regular('11:00','21:00',null,{monthlyClosed:[...firstMonday,{weekday:0,nth:4}],breaks:[{days:[0,1,2,3,4,5,6],start:'14:00',end:'17:00'}]})},
+ {name:'영광오리탕',seat:null,breakText:'안내 없음',checked:'2026-11-25',schedule:regular('09:00','22:00')},
+ {name:'보미약오리탕',seat:null,breakText:null,checked:'2026-11-25',schedule:null}
+];
+const min=t=>Number(t.slice(0,2))*60+Number(t.slice(3));
+// visit-planning.mjs visitStatus() 로직 (duration 0)
+function status(s,date,time){
+ if(s?.temporaryClosed)return ['closed','임시휴무'];
+ if(!s)return ['unknown','확인 전'];
+ const d=new Date(date+'T00:00:00Z'),t=min(time),day=d.getUTCDay();
+ if(s.weeklyClosed?.includes(day)||s.monthlyClosed?.some(c=>c.weekday===day&&Math.ceil(d.getUTCDate()/7)===c.nth))return ['closed','오늘 휴무'];
+ const open=min([0,6].includes(day)&&s.weekendOpen?s.weekendOpen:s.open),end=min(s.dayClose?.[day]||s.close);
+ if(t<open||t>=end)return ['closed','문 닫음'];
+ if(s.lastOrder&&t>=min(s.lastOrder))return ['closed','주문 마감'];
+ if(s.breaks?.some(b=>b.days.includes(day)&&t<min(b.end)&&t+1>min(b.start)))return ['break','쉬는 시간'];
+ return ['open','영업 중'];
+}
+function seoulNow(){
+ const at=new URLSearchParams(location.search).get('at');
+ if(at&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(at))return {date:at.slice(0,10),time:at.slice(11,16)};
+ const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+ return {date:`${p.year}-${p.month}-${p.day}`,time:`${p.hour}:${p.minute}`};
+}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const val=v=>v==null?'<span class="todo">확인 전</span>':esc(v);
+function render(){
+ const {date,time}=seoulNow();
+ const wd='일월화수목금토'[new Date(date+'T00:00:00Z').getUTCDay()];
+ document.getElementById('now').textContent=`${Number(date.slice(5,7))}월 ${Number(date.slice(8))}일 (${wd}) ${time} 기준`;
+ document.getElementById('cards').innerHTML=STORES.map(s=>{
+  const [cls,label]=status(s.schedule,date,time);
+  return `<article class="card"><div class="name">${esc(s.name)}</div><div class="state s-${cls}">${label}</div>
+<dl><dt>자리</dt><dd>${val(s.seat)}</dd><dt>쉬는 시간</dt><dd>${val(s.breakText)}</dd><dt>확인</dt><dd>${s.checked}</dd></dl></article>`;
+ }).join('');
+}
+render();
+setInterval(render,60000);
+</script>
+</body>
+</html>
