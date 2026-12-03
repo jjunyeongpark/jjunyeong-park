@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>오미 봇 | 오리탕 거리</title>
+<style>
+/* 오리탕 거리 — 공통 스타일 (PC용) */
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css");
+
+:root {
+  --green: #3d7a2e;        /* 버튼 · 제목 미나리 초록 */
+  --green-dark: #2f6526;
+  --green-band: #3b7a2b;   /* 푸른길 띠 */
+  --green-soft: #e4efd6;   /* 연한 초록 이름표 */
+  --cream: #faf6ea;        /* 바탕 */
+  --cream-2: #f3efdf;
+  --line: #e7e1cd;
+  --text: #2a2a22;
+  --muted: #6b6a5c;
+  --price: #c0392b;
+  --footer: #3c3a2e;
+  --radius: 14px;
+  --wrap: 1120px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: "Pretendard", "Malgun Gothic", sans-serif;
+  color: var(--text);
+  background: var(--cream);
+  min-width: 1200px;           /* PC 전용 */
+  line-height: 1.5;
+}
+a { color: inherit; text-decoration: none; }
+img { display: block; max-width: 100%; }
+.wrap { width: var(--wrap); margin: 0 auto; }
+
+/* ---------- 버튼 ---------- */
+.btn {
+  display: inline-flex; align-items: center; gap: 4px;
+  border-radius: 999px; font-weight: 700; font-size: 14px;
+  padding: 8px 20px; transition: .15s; cursor: pointer; white-space: nowrap;
+}
+.btn::after { content: "›"; font-size: 1.15em; line-height: 1; }
+.btn-fill { background: var(--green); color: #fff; }
+.btn-fill:hover { background: var(--green-dark); }
+.btn-line { border: 1.5px solid var(--green); color: var(--green-dark); background: #fff; }
+.btn-line:hover { background: var(--green-soft); }
+.btn-sm { font-size: 12px; padding: 5px 14px; }
+.btn-lg { font-size: 16px; padding: 11px 26px; }
+.btn.no-arrow::after { content: none; }
+.eyebrow {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 11px; font-weight: 800; letter-spacing: 1px; color: var(--green-dark);
+  text-transform: uppercase;
+}
+.eyebrow svg { width: 18px; height: 18px; fill: var(--green); }
+.card {
+  background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 2px 8px rgba(80, 70, 30, .05);
+}
+/* ---------- 바닥글 ---------- */
+.footer { background: var(--footer); color: #e9e6d8; font-size: 13.5px; }
+.footer .wrap { display: flex; justify-content: space-between; height: 48px; align-items: center; }
+.footer .sep { margin: 0 12px; opacity: .5; }
+
+/* ---- 화면 분리하면서 추가: 맨 위 돌아가기 + 휴대폰 화면 ---- */
+body { min-width: 0; }
+.wrap { width: auto; max-width: var(--wrap); padding: 0 16px; }
+.topbar { position: sticky; top: 0; z-index: 50; background: rgba(250, 246, 234, .96); border-bottom: 1px solid var(--line); }
+.topbar .wrap { height: 48px; display: flex; align-items: center; }
+.topbar a { font-weight: 800; font-size: 15px; color: var(--green-dark); }
+@media (max-width: 768px) {
+  .footer .wrap { flex-direction: column; justify-content: center; height: auto; padding: 12px 16px; gap: 2px; font-size: 12.5px; }
+  .page-head { padding: 24px 0 20px; }
+  .page-head h1 { font-size: 28px; }
+  .page-head p { font-size: 14px; }
+  .page-body { padding: 22px 0 36px; }
+}
+/* 오미 봇 — 사이트 색(style.css)과 같은 미나리 초록 · 크림 */
+.omi-bot { position: fixed; right: 24px; bottom: 24px; z-index: 100; font-family: "Pretendard", "Malgun Gothic", sans-serif; }
+
+/* 둥근 오미 버튼 */
+.omi-fab {
+  width: 58px; height: 58px; border-radius: 50%; border: 2.5px solid var(--green, #3d7a2e);
+  background: #fff; padding: 0; cursor: pointer; overflow: hidden;
+  box-shadow: 0 6px 18px rgba(47, 101, 38, .3); transition: transform .15s;
+  display: block; margin-left: auto;
+}
+.omi-fab img { width: 100%; height: 100%; object-fit: cover; }
+.omi-fab:hover { transform: translateY(-3px) rotate(-4deg); }
+.omi-fab:focus-visible { outline: 3px solid #f0a24a; outline-offset: 3px; }
+.omi-bot.open .omi-fab { transform: scale(.85); }
+
+/* "오미에게 물어보세요!" 말풍선 */
+.omi-hint {
+  position: absolute; right: 68px; bottom: 14px; white-space: nowrap;
+  background: #fff; color: var(--green-dark, #2f6526); font-weight: 800; font-size: 12.5px;
+  padding: 6px 12px; border-radius: 14px 14px 4px 14px;
+  box-shadow: 0 4px 14px rgba(0,0,0,.1); border: 1px solid var(--line, #e7e1cd);
+  animation: omi-bob 2.4s ease-in-out infinite;
+}
+@keyframes omi-bob { 50% { transform: translateY(-4px); } }
+
+/* 대화 창 */
+.omi-panel {
+  position: absolute; right: 0; bottom: 72px; width: 380px; height: 560px;
+  background: var(--cream, #faf6ea); border: 1px solid var(--line, #e7e1cd); border-radius: 22px;
+  box-shadow: 0 16px 40px rgba(60, 50, 20, .22); overflow: hidden;
+  display: flex; flex-direction: column;
+}
+.omi-panel[hidden] { display: none; }
+.omi-head {
+  display: flex; align-items: center; gap: 10px; padding: 12px 14px;
+  background: var(--green, #3d7a2e); color: #fff;
+}
+.omi-head img { width: 42px; height: 42px; border-radius: 50%; background: #fff; }
+.omi-head b { display: block; font-size: 16px; }
+.omi-head span { font-size: 12px; opacity: .85; }
+.omi-head div { flex: 1; }
+.omi-reset, .omi-close { background: rgba(255,255,255,.18); color: #fff; border: 0; border-radius: 999px; cursor: pointer; font-family: inherit; }
+.omi-reset { font-size: 12px; padding: 5px 10px; }
+.omi-close { width: 30px; height: 30px; font-size: 20px; line-height: 1; }
+.omi-reset:hover, .omi-close:hover { background: rgba(255,255,255,.32); }
+
+/* 말풍선 */
+.omi-log { flex: 1; overflow-y: auto; padding: 16px 14px 8px; display: flex; flex-direction: column; gap: 10px; }
+.omi-msg { display: flex; gap: 8px; align-items: flex-end; }
+.omi-msg img { width: 30px; height: 30px; border-radius: 50%; flex: none; background: #fff; border: 1px solid var(--line, #e7e1cd); }
+.omi-bubble {
+  max-width: 270px; padding: 10px 14px; font-size: 14px; line-height: 1.6;
+  white-space: pre-line; word-break: keep-all; overflow-wrap: anywhere;
+}
+.omi-msg.bot .omi-bubble { background: #fff; border: 1px solid var(--line, #e7e1cd); border-radius: 16px 16px 16px 4px; }
+.omi-msg.user { justify-content: flex-end; }
+.omi-msg.user .omi-bubble { background: var(--green, #3d7a2e); color: #fff; border-radius: 16px 16px 4px 16px; }
+.omi-link {
+  display: block; margin-top: 8px; padding: 7px 12px; border-radius: 10px; text-align: center;
+  background: var(--green-soft, #e4efd6); color: var(--green-dark, #2f6526); font-weight: 800; font-size: 13px;
+}
+.omi-link:hover { background: #d4e6bf; }
+
+/* 입력 중… */
+.omi-typing { display: flex; gap: 4px; padding: 14px; }
+.omi-typing i { width: 7px; height: 7px; border-radius: 50%; background: #a9b79a; animation: omi-dot 1s infinite; }
+.omi-typing i:nth-child(2) { animation-delay: .15s; }
+.omi-typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes omi-dot { 50% { opacity: .3; transform: translateY(-3px); } }
+
+/* 아래 버튼들 */
+.omi-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px; border-top: 1px dashed var(--line, #e7e1cd); max-height: 124px; overflow-y: auto; }
+.omi-chips button {
+  border: 1.5px solid var(--green, #3d7a2e); background: #fff; color: var(--green-dark, #2f6526);
+  font-family: inherit; font-weight: 700; font-size: 12.5px; padding: 5px 11px; border-radius: 999px; cursor: pointer;
+}
+.omi-chips button:hover { background: var(--green-soft, #e4efd6); }
+
+/* 글 쓰는 칸 */
+.omi-input { display: flex; gap: 6px; padding: 10px 12px 12px; background: #fff; border-top: 1px solid var(--line, #e7e1cd); }
+.omi-input input {
+  flex: 1; border: 1px solid var(--line, #e7e1cd); border-radius: 999px; padding: 9px 14px;
+  font-family: inherit; font-size: 13.5px; background: var(--cream, #faf6ea);
+}
+.omi-input input:focus { outline: 2px solid var(--green, #3d7a2e); outline-offset: -1px; }
+.omi-input button {
+  border: 0; background: var(--green, #3d7a2e); color: #fff; font-family: inherit; font-weight: 800;
+  padding: 0 16px; border-radius: 999px; cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .omi-hint, .omi-typing i { animation: none; }
+}
+
+/* 화면 분리: 떠 있는 버튼 대신 대화 창을 화면 가운데에 크게 */
+.bot-page { padding: 16px 0; }
+.omi-bot { position: static; }
+.omi-fab, .omi-hint, .omi-close { display: none; }
+.omi-panel { position: static; width: 100%; max-width: 520px; height: calc(100vh - 160px); min-height: 460px; margin: 0 auto; }
+.omi-bubble { max-width: 80%; }
+</style>
+</head>
+<body>
+
+<nav class="topbar"><div class="wrap"><a href="main.html">← 기획전으로</a></div></nav>
+
+<main class="bot-page">
+  <div class="wrap" id="botMount"></div>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div>오리탕 거리<span class="sep">|</span>광주식 보양, 한 그릇</div>
+    <div>광주 오리탕 거리 기획전</div>
+  </div>
+</footer>
+<script>
+/* =========================================================
+   오미 봇 — 버튼 고르기 + 단어 알아듣기
+   - 말투 규칙: 팀 brand/brand-skill.md, brand/persona.md
+   - 사실 정보: 안시현/design/my-sample-walk_times.csv, my-products.md (2026-11-20 확인)
+   - 답을 고치고 싶으면 아래 ANSWERS만 고치면 돼요
+   ========================================================= */
+
+/* ---------- 1. 손님 유형 (말투) ----------
+   1 = 쉬운 존댓말 (처음 온 손님 · 기본)
+   2 = 응원 말투 (야구 경기 날)
+   3 = 사투리 정겨운 말투 (가족 · 부모님)                     */
+const WHO = [
+  { tone: 1, label: "처음 왔어요" },
+  { tone: 3, label: "부모님이랑 왔어요" },
+  { tone: 2, label: "야구 보러 왔어요" },
+];
+
+/* ---------- 2. 주제별 답 ----------
+   keys : 손님 글에 이 단어가 있으면 이 답을 골라요 (많이 맞을수록 우선)
+   text : 말투별 답. 1번만 있으면 모든 손님에게 1번 답을 써요
+   link : 답 아래에 붙는 이동 버튼                                  */
+const ANSWERS = {
+  bundle: {
+    chip: "나에게 맞는 한 그릇",
+    keys: ["묶음", "세트", "상품", "뭐 사", "살 거", "고르", "패키지", "한 그릇 추천", "선물", "1박 2일", "1박2일", "여행 상품"],
+    text: {
+      1: "오미~ 처음 오셨으면 '처음 한 그릇 1박 2일'을 추천해요.\n골목 옆 숙소에서 자고, 미나리 먼저 한 상을 먹어요.\n다 먹고 푸른길까지 가볍게 걸어요.\n미나리 먼저 세트는 원하면 더할 수 있어요 🦆",
+      2: "오미~ 경기 날엔 '경기 날 한 그릇 1박 2일'!\n골목에서 걸어서 3분 숙소에서 자요!\n경기 전엔 반 마리로 든든하게 가요!\n경기 끝나면 평상에서 한 그릇 하고 가자! 🦆",
+      3: "오미~ 부모님이랑 오셨으믄 '효도 한 그릇 1박 2일'이 딱이구만요.\n조식 나오는 숙소에서 하룻밤 쉬어 가쇼.\n입식 자리 효도 한 상에서 첫 국자는 부모님 그릇에 떠 드리쇼 🦆",
+    },
+    link: {
+      1: { label: "처음 한 그릇 보기", href: "bundles.html#first" },
+      2: { label: "경기 날 한 그릇 보기", href: "bundles.html#game" },
+      3: { label: "효도 한 그릇 보기", href: "bundles.html#hyodo" },
+    },
+  },
+  hyodo: {
+    keys: ["효도", "부모님께", "부모님 선물", "손편지", "입식", "어르신"],
+    text: {
+      1: "오미~ '효도 한 그릇'은 부모님과 함께 오는 가족을 위한 한 그릇이에요.\n골목에선 신발 안 벗는 입식 자리 효도 한 상이 있어요.\n부모님 댁엔 택배와 손편지 카드가 든 효도 세트를 보낼 수 있어요 🦆",
+      3: "오미~ 부모님 댁에도 뜨끈한 한 그릇 보내 드리쇼.\n택배랑 미나리 세트랑 손편지 카드가 든 효도 세트가 있구만요.\n골목에선 입식 자리 효도 한 상으로 편히 드시고 가쇼 🦆",
+    },
+    link: { label: "효도 한 그릇 보기", href: "bundles.html#hyodo" },
+  },
+  firstbowl: {
+    keys: ["처음 한 그릇", "미나리 먼저", "미나리 세트"],
+    text: {
+      1: "오미~ '처음 한 그릇'은 광주식으로 처음 먹어 보는 분께 딱이에요.\n미나리 먼저 세트엔 미나리, 들깨 초장, 먹는 법 카드가 들어 있어요.\n골목에선 미나리 먼저 한 상으로 첫 콕을 보여 드려요 🦆",
+    },
+    link: { label: "처음 한 그릇 보기", href: "bundles.html#first" },
+  },
+  donate: {
+    keys: ["적립", "기부", "쿠폰", "할인"],
+    text: {
+      1: "오미~ 기획전으로 팔린 한 그릇을 모아서 100그릇마다 동네 어르신께 한 그릇을 드려요.\n세트를 사면 굿즈와 미나리 세트를 싸게 사는 쿠폰도 드려요 🦆",
+    },
+    link: { label: "자세히 보기", href: "bundles.html" },
+  },
+  eat: {
+    chip: "먹는 법",
+    keys: ["먹는", "먹어", "먹나", "먹는 법", "먹법", "초장", "들깨", "찍어"],
+    text: {
+      1: "오미~ 처음이어도 괜찮아요! 광주식 한 그릇은 이렇게 먹어요.\n① 미나리를 국물에 살짝 데쳐요\n② 들깨가루 섞은 초장에 찍어요\n③ 고기랑 같이 콕!\n천천히 드셔도 괜찮아요 🦆",
+      2: "오미~ 먹는 법은 딱 세 개!\n① 미나리 살짝 데치고\n② 들깨 초장에 찍고\n③ 고기랑 같이 콕!\n든든하게 한 그릇 하고 응원 가자!",
+      3: "오미~ 미나리부터 건져서 들깨 초장에 콕 찍어 드셔 보쇼잉.\n① 미나리를 국물에 살짝 데치고\n② 들깨 초장에 찍고\n③ 고기랑 같이 드시면 된당께요.\n천천히 따숩게 한 그릇 하고 가쇼 🦆",
+    },
+  },
+  howmany: {
+    chip: "몇 마리 시킬까요?",
+    keys: ["마리", "몇 개", "몇개", "얼마나 시", "인원", "주문", "얼마나 먹", "둘이", "넷이", "셋이", "명이", "명 ", "사람이"],
+    text: {
+      1: "오미~ 둘이면 반 마리, 넷이면 한 마리가 알맞아요.\n세 분이면 가게에 한번 여쭤보세요.\n식구 챙기듯 따숩게 한 그릇 해요 🦆",
+      2: "오미~ 경기 전엔 반 마리로 든든하게 가요!\n넷이면 한 마리!\n이겨도 져도 한 그릇!",
+      3: "오미~ 둘이면 반 마리, 너이면 한 마리면 넉넉허당께요.\n세 분이면 가게에 한번 여쭤보쇼.\n식구 챙기듯 따숩게 한 그릇 하고 가쇼 🦆",
+    },
+  },
+  wait: {
+    chip: "덜 기다리려면?",
+    keys: ["기다", "웨이팅", "줄", "대기", "붐비", "사람 많", "자리"],
+    text: {
+      1: "오미~ 밥때를 살짝 피해 보세요.\n한 집이 붐비면 옆집도 오리탕 골목이에요.\n가게마다 강점이 달라서 옆집 한 그릇도 좋아요 🦆",
+      2: "오미~ 경기 날엔 밥때 살짝 피하자!\n한 집이 붐비면 옆집도 오리탕 골목이에요!",
+      3: "오미~ 밥때 살짝 피해서 오시면 좋구만요.\n한 집이 붐비믄 옆집도 오리탕 골목이에요.\n천천히 한 그릇 하고 가쇼잉.",
+    },
+  },
+  store: {
+    chip: "가게 보기",
+    keys: ["가게", "식당", "어디서 먹", "추천", "맛집", "지도", "위치", "집 알려", "골목", "배고", "배가 고", "뭐 먹"],
+    text: {
+      1: "오미~ 오리탕 거리에는 오리탕집이 모여 있어요.\n오리탕집 9곳을 지도에 모아 뒀어요.\n가게마다 강점이 달라요.\n한 그릇 하고 싶은 곳을 골라 보세요 🦆",
+    },
+    link: { label: "오리탕 거리 지도 보기", href: "street.html" },
+  },
+  stay: {
+    chip: "근처 숙소",
+    keys: ["숙소", "잠", "자고", "잘 곳", "호텔", "모텔", "1박", "묵", "하룻밤", "숙박"],
+    text: {
+      1: "오미~ 한 그릇 먹은 날은 골목 옆에서 푹 쉬어 가세요.\n광주역 20헤르츠는 걸어서 약 3분이에요.\n에이치에비뉴 호텔 신안점은 약 6분이에요.\n호텔여기어때 광주역점은 약 7분이에요.\n숙소 6곳을 모두 모아 뒀어요.",
+      2: "오미~ 경기 끝나고 푹 쉬어 가요!\n광주역 20헤르츠는 걸어서 약 3분이에요.\n경기 뒤 1박용 객실도 있어요!",
+      3: "오미~ 부모님 모시고 오셨으믄 하룻밤 쉬어 가쇼.\n호텔여기어때 광주역점은 걸어서 약 7분이에요.\n트윈 · 패밀리 객실이랑 한식 조식이 있구만요.",
+    },
+    link: { label: "숙소 보기", href: "stay.html" },
+  },
+  walk: {
+    chip: "산책 코스",
+    keys: ["산책", "걷", "걸어", "푸른길", "소화", "배불", "운동"],
+    text: {
+      1: "오미~ 다 먹고 가볍게 걸어 볼까요?\n① 골목에서 푸른길 계림동까지 약 22분이에요\n② 숲길을 보고 골목으로 돌아오면 약 21분이에요\n왕복 약 43분, 천천히 걸어도 괜찮아요 🦆",
+      3: "오미~ 다 드셨으믄 소화도 시킬 겸 살살 걸어 보쇼.\n푸른길 계림동까지 약 22분이에요.\n힘드시면 카페에서 쉬어 가셔도 된당께요 🦆",
+    },
+    link: { label: "푸른길 코스 보기", href: "trail.html" },
+  },
+  cafe: {
+    chip: "근처 카페",
+    keys: ["카페", "커피", "아메리카노", "디저트", "차 한잔", "음료", "라떼"],
+    text: {
+      1: "오미~ 한 그릇 먹고 커피 한 잔 어때요?\n오리무중은 걸어서 1분이에요.\n싸게 마시려면 컴포즈커피가 7분 거리예요.\n카페 7곳을 모아 뒀어요 🦆",
+      2: "오미~ 경기 전에 커피 한 잔!\n메가커피가 걸어서 2분이에요!\n카페 7곳을 모아 뒀어요!",
+      3: "오미~ 다 드셨으믄 따숩게 차 한잔 하고 가쇼.\n오리무중은 걸어서 1분이에요.\n카페 7곳을 모아 뒀구만요 🦆",
+    },
+    link: { label: "근처 카페 보기", href: "rest.html#cafe" },
+  },
+  rest: {
+    chip: "쉬어 갈 곳",
+    keys: ["쉬", "휴식", "공원", "양림", "구경", "볼거리", "관광", "놀"],
+    text: {
+      1: "오미~ 한 그릇 하고 쉬어 가기 좋은 곳이에요.\n양림역사문화마을은 산책하며 즐기는 역사 골목이에요.\n광주공원은 도심 속 푸른 쉼터예요.\n푸른길공원은 가볍게 걷기 좋은 산책로예요.",
+    },
+    link: { label: "근처 휴식처 보기", href: "rest.html" },
+  },
+  baseball: {
+    chip: "야구 경기 날",
+    keys: ["야구", "경기", "티켓", "응원", "직관", "구장"],
+    text: {
+      1: "오미~ 경기 날엔 야구 티켓을 보여주시면 미나리 한 바구니 더!\n경기 당일부터 다음 날까지 돼요.\n종이 티켓, 모바일 티켓 모두 돼요 🦆",
+      2: "오미~ 티켓 보여주면 미나리 한 바구니 더!\n경기 당일부터 다음 날까지!\n종이 티켓도 모바일 티켓도 돼요!\n이기면 축하 한 그릇, 지면 위로 한 그릇! 🦆",
+    },
+    link: { label: "경기 날 한 그릇 보기", href: "bundles.html#game" },
+  },
+  home: {
+    chip: "집에서 먹기",
+    keys: ["택배", "밀키트", "집에서", "배송", "주문해서", "온라인", "사 가", "사가"],
+    text: {
+      1: "오미~ 집에서도 한 그릇 할 수 있어요.\n오리탕 택배랑 밀키트를 모아 뒀어요.\n돌미나리랑 들깨가루도 있어요.\n판매처 페이지에서 확인해 보세요 🦆",
+    },
+    link: { label: "집에서 한 그릇 보기", href: "home-bowl.html" },
+  },
+  takeout: {
+    keys: ["포장", "싸 가", "싸가", "남으면", "남은"],
+    text: {
+      1: "오미~ 남은 오리탕 포장은 가게마다 달라요.\n가게에 한번 여쭤보세요.\n집에서 먹고 싶으면 택배랑 밀키트도 있어요 🦆",
+    },
+    link: { label: "집에서 한 그릇 보기", href: "home-bowl.html" },
+  },
+  goods: {
+    chip: "오미 굿즈",
+    keys: ["굿즈", "키링", "기념품", "선물", "앞치마", "에코백", "텀블러", "스티커", "수저"],
+    text: {
+      1: "오미~ 오미 키링, 수저받침, 앞치마 같은 굿즈가 있어요.\n여행 기념으로 한 그릇 추억을 챙겨 가요 🦆\n(굿즈는 기획전용 가상 상품이에요)",
+    },
+    link: { label: "오미 굿즈 보기", href: "goods.html" },
+  },
+  price: {
+    keys: ["가격", "얼마", "비싸", "싸요", "가성비", "만원", "돈"],
+    text: {
+      1: "오미~ 오리탕 가격은 가게마다 달라요.\n가게에서 직접 확인해 주세요.\n택배 · 밀키트 가격은 '집에서 한 그릇'에 적어 뒀어요.",
+    },
+    link: { label: "집에서 한 그릇 보기", href: "home-bowl.html" },
+  },
+  hours: {
+    keys: ["영업", "몇 시", "몇시", "문 열", "닫", "휴무", "쉬는 날", "예약", "주차", "오픈"],
+    text: {
+      1: "오미~ 영업시간이랑 쉬는 날은 가게마다 달라요.\n가게 공식 안내를 꼭 확인해 주세요.\n지도에서 가게를 누르면 네이버 지도로 이어져요.",
+    },
+    link: { label: "오리탕 거리 지도 보기", href: "street.html" },
+  },
+  health: {
+    keys: ["몸에 좋", "효능", "건강", "보약", "기운", "면역", "다이어트", "칼로리"],
+    text: {
+      1: "오미~ 오미는 효능은 말하지 않아요.\n대신 뜨끈하고 든든한 한 그릇이라고 말할게요 🦆",
+    },
+  },
+  minari: {
+    keys: ["미나리 더", "리필", "추가", "더 주"],
+    text: {
+      1: "오미~ 미나리를 더 주는지는 가게마다 달라요.\n가게에 한번 여쭤보세요.\n야구 경기 날엔 티켓을 보여주면 미나리 한 바구니 더 드려요 🦆",
+    },
+  },
+  story: {
+    keys: ["역사", "유래", "언제부터", "왜 오리", "이야기", "옛날", "생겼"],
+    text: {
+      1: "오미~ 여기는 오래된 오리탕 골목이에요.\n오리 누린내를 잡으려고 들깨와 미나리를 넣기 시작했다고 전해져요.\n그래서 광주식 한 그릇엔 미나리가 듬뿍이에요 🦆",
+    },
+  },
+  omi: {
+    keys: ["오미", "누구", "이름", "너는", "넌", "캐릭터"],
+    text: {
+      1: "오미~ 저는 오리 + 미나리 캐릭터 오미예요.\n오리탕 거리에서 한 그릇 안내를 맡고 있어요 🦆\n(오미는 기획전 팀이 만든 캐릭터예요)",
+    },
+  },
+  hello: {
+    keys: ["안녕", "하이", "hello", "hi", "반가", "처음 뵙"],
+    text: {
+      1: "오미~ 반가워요!\n궁금한 걸 적어 주시거나 아래 버튼을 눌러 주세요.",
+    },
+  },
+  thanks: {
+    keys: ["고마", "감사", "땡큐", "thank", "좋아요", "알겠"],
+    text: {
+      1: "오미~ 천천히 한 그릇 하고 가요 🦆",
+      2: "오미~ 든든하게 한 그릇 하고 응원 가자! 🦆",
+      3: "오미~ 따숩게 한 그릇 하고 가쇼잉 🦆",
+    },
+  },
+};
+
+const GREET = {
+  0: "오미~ 어서 오세요! 오리탕 거리 안내를 맡은 오미예요.\n누구랑 오셨어요? 손님께 맞게 알려 드릴게요.",
+  1: "오미~ 광주 오리탕은 처음이세요?\n괜찮아요, 한 그릇 먹는 법부터 천천히 알려 드릴게요.",
+  2: "오미~ 오늘 경기 날이에요?\n응원 가기 전엔 반 마리로 든든하게, 이겨도 져도 한 그릇!",
+  3: "오미~ 부모님 모시고 오셨구만요!\n날도 쌀쌀한디 따숩게 한 그릇 하고 가쇼잉.",
+};
+const FALLBACK = "오미~ 그건 오미가 아직 잘 몰라요.\n아래에서 골라 주시면 알려 드릴게요.";
+const MAIN_CHIPS = ["bundle", "eat", "howmany", "wait", "store", "stay", "walk", "cafe", "baseball", "home", "goods"];
+
+/* =========================================================
+   여기부터는 화면을 만드는 코드예요
+   ========================================================= */
+(function () {
+  // 스타일 불러오기
+
+  let tone = 0; // 0 = 아직 모름 → 처음엔 말투 1로 답해요
+  try { tone = Number(sessionStorage.getItem("omiTone")) || 0; } catch (e) {}
+
+  // 화면 뼈대
+  const root = document.createElement("div");
+  root.className = "omi-bot";
+  root.innerHTML = `
+    <div class="omi-hint" id="omiHint">오미에게 물어보세요!</div>
+    <button class="omi-fab" id="omiFab" aria-label="오미 봇 열기">
+      <img src="images/omi-avatar.png" alt="">
+    </button>
+    <section class="omi-panel" id="omiPanel" hidden aria-label="오미 봇">
+      <header class="omi-head">
+        <img src="images/omi-avatar.png" alt="">
+        <div><b>오미 봇</b><span>오리탕 거리 안내</span></div>
+        <button class="omi-reset" id="omiReset" title="처음부터">처음으로</button>
+        <button class="omi-close" id="omiClose" aria-label="닫기">×</button>
+      </header>
+      <div class="omi-log" id="omiLog"></div>
+      <div class="omi-chips" id="omiChips"></div>
+      <form class="omi-input" id="omiForm">
+        <input id="omiText" type="text" placeholder="궁금한 걸 적어 주세요 (예: 둘이면 몇 마리?)" autocomplete="off">
+        <button type="submit">보내기</button>
+      </form>
+    </section>`;
+  (document.getElementById("botMount") || document.body).appendChild(root);
+
+  const $ = (id) => root.querySelector("#" + id);
+  const panel = $("omiPanel"), log = $("omiLog"), chips = $("omiChips");
+
+  // 말풍선 하나 추가
+  function say(who, text, link) {
+    const row = document.createElement("div");
+    row.className = "omi-msg " + who;
+    if (who === "bot") row.innerHTML = '<img src="images/omi-avatar.png" alt="">';
+    const bubble = document.createElement("div");
+    bubble.className = "omi-bubble";
+    bubble.textContent = text;
+    if (link) {
+      const a = document.createElement("a");
+      a.className = "omi-link";
+      a.href = link.href;
+      a.textContent = link.label + " ›";
+      bubble.appendChild(a);
+    }
+    row.appendChild(bubble);
+    log.appendChild(row);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  // 오미가 "입력 중…" 보여주고 답하기
+  function botSay(text, link) {
+    const typing = document.createElement("div");
+    typing.className = "omi-msg bot";
+    typing.innerHTML = '<img src="images/omi-avatar.png" alt=""><div class="omi-bubble omi-typing"><i></i><i></i><i></i></div>';
+    log.appendChild(typing);
+    log.scrollTop = log.scrollHeight;
+    setTimeout(() => { typing.remove(); say("bot", text, link); }, 450);
+  }
+
+  // 아래 버튼들
+  function showChips(keys) {
+    chips.innerHTML = "";
+    if (!tone) {
+      WHO.forEach((w) => addChip(w.label, () => pickWho(w)));
+      return;
+    }
+    keys.forEach((k) => addChip(ANSWERS[k].chip, () => { say("user", ANSWERS[k].chip); answer(k); }));
+  }
+  function addChip(label, onClick) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = label;
+    b.onclick = onClick;
+    chips.appendChild(b);
+  }
+
+  function pickWho(w) {
+    say("user", w.label);
+    tone = w.tone;
+    try { sessionStorage.setItem("omiTone", tone); } catch (e) {}
+    botSay(GREET[tone]);
+    showChips(MAIN_CHIPS);
+  }
+
+  // 주제 하나에 답하기 (손님 말투에 맞는 답이 없으면 1번 말투)
+  function answer(key) {
+    const a = ANSWERS[key];
+    // 링크도 말투(손님 유형)별로 다르게 줄 수 있어요
+    const link = a.link && (a.link.href ? a.link : (a.link[tone] || a.link[1]));
+    botSay(a.text[tone] || a.text[1], link);
+    showChips(MAIN_CHIPS);
+  }
+
+  // 손님이 쓴 글에서 주제 찾기: 맞는 단어가 가장 많은 주제
+  function findTopic(msg) {
+    const t = msg.toLowerCase();
+    let best = null, bestScore = 0;
+    for (const key in ANSWERS) {
+      const score = ANSWERS[key].keys.filter((k) => t.includes(k)).reduce((sum, k) => sum + k.length, 0);
+      if (score > bestScore) { best = key; bestScore = score; }
+    }
+    // 손님 유형도 글에서 알아듣기
+    if (!tone) {
+      if (/야구|경기|응원/.test(t)) tone = 2;
+      else if (/부모|엄마|아빠|어머|아버|가족|할머|할아/.test(t)) tone = 3;
+      else if (/처음|여행/.test(t)) tone = 1;
+      if (tone) try { sessionStorage.setItem("omiTone", tone); } catch (e) {}
+    }
+    return best;
+  }
+
+  $("omiForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const input = $("omiText");
+    const msg = input.value.trim();
+    if (!msg) return;
+    input.value = "";
+    say("user", msg);
+    const before = tone;
+    const key = findTopic(msg);
+    if (key) answer(key);
+    else if (tone && tone !== before) { botSay(GREET[tone]); showChips(MAIN_CHIPS); } // "부모님이랑 왔어요"처럼 손님 유형만 말한 경우
+    else { botSay(FALLBACK); if (!tone) tone = 1; showChips(MAIN_CHIPS); }
+  });
+
+  function start() {
+    log.innerHTML = "";
+    botSay(GREET[tone] || GREET[0]);
+    showChips(MAIN_CHIPS);
+  }
+
+  function open() {
+    panel.hidden = false;
+    root.classList.add("open");
+    $("omiHint").hidden = true;
+    if (!log.children.length) start();
+    setTimeout(() => $("omiText").focus(), 50);
+  }
+  function close() { panel.hidden = true; root.classList.remove("open"); }
+
+  $("omiFab").onclick = () => (panel.hidden ? open() : close());
+  $("omiClose").onclick = close;
+  $("omiReset").onclick = () => {
+    tone = 0;
+    try { sessionStorage.removeItem("omiTone"); } catch (e) {}
+    start();
+  };
+  open();
+})();
+
+</script>
+</body>
+</html>
