@@ -2,7 +2,6 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>오리탕 거리 | 광주식 보양, 한 그릇</title>
 <style>
 /* 오리탕 거리 — 공통 스타일 (PC용) */
@@ -51,20 +50,22 @@ img { display: block; max-width: 100%; }
 .btn-sm { font-size: 12px; padding: 5px 14px; }
 .btn-lg { font-size: 16px; padding: 11px 26px; }
 .btn.no-arrow::after { content: none; }
-.eyebrow {
-  display: flex; align-items: center; gap: 6px;
-  font-size: 11px; font-weight: 800; letter-spacing: 1px; color: var(--green-dark);
-  text-transform: uppercase;
+
+/* ---------- 머리 메뉴 ---------- */
+.header {
+  position: sticky; top: 0; z-index: 50;
+  background: rgba(250, 246, 234, .96); backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--line);
 }
-.eyebrow svg { width: 18px; height: 18px; fill: var(--green); }
-.card {
-  background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
-  box-shadow: 0 2px 8px rgba(80, 70, 30, .05);
-}
-/* ---------- 바닥글 ---------- */
-.footer { background: var(--footer); color: #e9e6d8; font-size: 13.5px; }
-.footer .wrap { display: flex; justify-content: space-between; height: 48px; align-items: center; }
-.footer .sep { margin: 0 12px; opacity: .5; }
+.header .wrap { display: flex; align-items: center; height: 64px; }
+.logo { display: flex; align-items: center; gap: 8px; font-size: 24px; font-weight: 800; color: var(--green-dark); }
+.logo img { width: 34px; height: 34px; object-fit: contain; }
+.nav { display: flex; gap: 58px; margin: 0 auto; font-weight: 600; font-size: 15px; }
+.nav a { padding: 6px 0; border-bottom: 2px solid transparent; }
+.nav a:hover, .nav a.on { color: var(--green); border-color: var(--green); }
+.header .btn { padding: 10px 26px; font-size: 15px; }
+.header .btn::after { content: none; }
+
 /* ---------- 첫 화면 ---------- */
 .hero {
   position: relative; overflow: hidden;
@@ -85,38 +86,483 @@ img { display: block; max-width: 100%; }
 .hero-art { flex: 1; display: flex; align-items: flex-end; justify-content: flex-end; margin-right: -40px; }
 .hero-art img { width: 660px; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 10%); mask-image: linear-gradient(90deg, transparent 0, #000 10%); }
 
-/* ---- 화면 분리하면서 추가: 맨 위 돌아가기 + 휴대폰 화면 ---- */
-body { min-width: 0; }
-.wrap { width: auto; max-width: var(--wrap); padding: 0 16px; }
-.topbar { position: sticky; top: 0; z-index: 50; background: rgba(250, 246, 234, .96); border-bottom: 1px solid var(--line); }
-.topbar .wrap { height: 48px; display: flex; align-items: center; }
-.topbar a { font-weight: 800; font-size: 15px; color: var(--green-dark); }
-@media (max-width: 768px) {
-  .footer .wrap { flex-direction: column; justify-content: center; height: auto; padding: 12px 16px; gap: 2px; font-size: 12.5px; }
-  .page-head { padding: 24px 0 20px; }
-  .page-head h1 { font-size: 28px; }
-  .page-head p { font-size: 14px; }
-  .page-body { padding: 22px 0 36px; }
-}.menu { padding: 24px 0 36px; }
-.menu ul { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-.menu a { display: flex; justify-content: space-between; align-items: center; padding: 18px 20px; font-size: 16px; font-weight: 800; color: var(--green-dark); }
-.menu a::after { content: "›"; font-size: 1.3em; color: var(--green); }
-.menu a:hover { border-color: var(--green); }
-@media (max-width: 768px) {
-  .hero .wrap { flex-direction: column; min-height: 0; }
-  .hero-tower { display: none; }
-  .hero-text { flex: none; padding: 24px 0 8px; }
-  .hero h1 { font-size: 34px; }
-  .hero .btns { flex-wrap: wrap; gap: 8px; }
-  .hero-art { margin-right: 0; }
-  .hero-art img { width: 100%; }
-  .menu ul { grid-template-columns: 1fr 1fr; gap: 10px; }
-  .menu a { padding: 14px 16px; font-size: 15px; }
+/* ---------- 섹션 공통 ---------- */
+.sec { border-bottom: 1px solid var(--line); padding: 22px 0; }
+.sec .wrap { display: flex; gap: 32px; align-items: flex-start; }
+.sec-head { flex: 0 0 200px; padding-top: 6px; }
+.eyebrow {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 11px; font-weight: 800; letter-spacing: 1px; color: var(--green-dark);
+  text-transform: uppercase;
 }
+.eyebrow svg { width: 18px; height: 18px; fill: var(--green); }
+.sec-head h2 { font-size: 27px; font-weight: 900; letter-spacing: -1px; margin: 6px 0 8px; }
+.sec-head p { font-size: 13.5px; color: var(--muted); line-height: 1.55; }
+.sec-head .btn { margin-top: 14px; }
+.sec-body { flex: 1; min-width: 0; }
+
+.card {
+  background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 2px 8px rgba(80, 70, 30, .05);
+}
+
+/* ---------- 오리탕 거리: 지도 + 목록 ---------- */
+.street { display: flex; gap: 20px; }
+.map {
+  position: relative; flex: 0 0 370px; height: 148px;
+  border-radius: var(--radius); border: 1px solid var(--line);
+  background-color: #f1f4e6;
+  background-image:
+    linear-gradient(#e3e8d3 1px, transparent 1px),
+    linear-gradient(90deg, #e3e8d3 1px, transparent 1px);
+  background-size: 22px 22px;
+  overflow: hidden;
+}
+.map::before, .map::after { /* 큰 길 */
+  content: ""; position: absolute; background: #fff; opacity: .9;
+}
+.map::before { left: 0; right: 0; top: 64%; height: 8px; transform: rotate(-6deg); }
+.map::after { top: 0; bottom: 0; left: 52%; width: 7px; transform: rotate(12deg); }
+.map-title {
+  position: absolute; left: 10px; top: 10px; z-index: 2;
+  background: #fff; border-radius: 8px; padding: 4px 12px; font-size: 12px; font-weight: 800;
+  box-shadow: 0 1px 4px rgba(0,0,0,.08);
+}
+.pin {
+  position: absolute; z-index: 2; display: flex; align-items: center; gap: 4px;
+  transform: translate(-10px, -50%);
+}
+.pin svg { width: 16px; height: 20px; fill: var(--green); }
+.pin span {
+  background: #fff; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 8px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.1);
+}
+.pin:hover span { background: var(--green-soft); }
+.scale {
+  position: absolute; left: 18px; bottom: 12px; z-index: 2; font-size: 10px; color: #444;
+  border-bottom: 2px solid #444; width: 64px; padding-bottom: 1px;
+}
+.store-list { flex: 1; padding: 8px 18px; }
+.store-list li {
+  list-style: none; display: flex; align-items: center; gap: 10px;
+  padding: 7px 0; border-bottom: 1px dashed var(--line); font-size: 13px;
+}
+.store-list li:last-child { border-bottom: 0; }
+.store-list svg { width: 15px; height: 19px; fill: var(--green); flex: none; }
+.store-list b { font-size: 14.5px; width: 76px; }
+.store-list .desc { color: var(--muted); font-size: 12px; flex: 1; }
+
+/* ---------- 머물 곳 / 휴식처 카드 ---------- */
+.cards3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.place { display: flex; gap: 14px; padding: 18px 20px 16px; }
+.place .ico { width: 26px; height: 26px; flex: none; color: var(--green); }
+.place .ico svg { width: 100%; height: 100%; }
+.place h3 { font-size: 16px; font-weight: 800; }
+.place p { font-size: 12.5px; color: var(--muted); margin: 2px 0 10px; }
+.place .btn { font-size: 12px; padding: 5px 16px; }
+.place-body { flex: 1; text-align: left; }
+.place-body .btn-wrap { text-align: center; margin-left: -40px; }
+
+/* ---------- 상품 카드 (집에서 한 그릇) ---------- */
+.cards4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.prod { padding: 8px 8px 12px; text-align: left; overflow: hidden; }
+.prod img { width: 100%; max-width: 230px; margin: 0 auto; aspect-ratio: 159 / 87; object-fit: cover; border-radius: 10px; }
+.prod h3 { font-size: 14.5px; font-weight: 800; margin: 10px 6px 2px; letter-spacing: -.3px; }
+.prod .price { font-size: 11.5px; color: var(--muted); margin: 0 6px 10px; }
+.prod .price { white-space: nowrap; letter-spacing: -.3px; }
+.prod .price b { color: var(--price); font-size: 13.5px; }
+.prod .btn-wrap { text-align: center; }
+
+/* ---------- 굿즈 카드 ---------- */
+.cards6 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
+.good { overflow: hidden; text-align: center; padding-bottom: 10px; }
+.good img { width: 100%; aspect-ratio: 115 / 96; object-fit: cover; }
+.good h3 { font-size: 13.5px; font-weight: 800; margin-top: 8px; }
+.good .price { color: var(--price); font-weight: 800; font-size: 14px; }
+
+/* ---------- 경기 날 띠 ---------- */
+.promo-sec { padding: 22px 0; border-bottom: 0; }
+.promo {
+  display: flex; align-items: center; gap: 28px; padding: 14px 30px 14px 40px;
+  background: #f1f3e2; border: 1px solid #e2e5c8; border-radius: 18px; position: relative;
+}
+.promo .label {
+  background: var(--green-soft); color: var(--green-dark); font-weight: 800; font-size: 15px;
+  padding: 8px 18px; border-radius: 999px; white-space: nowrap;
+}
+.promo h2 { font-size: 30px; font-weight: 900; letter-spacing: -1px; line-height: 1.3; }
+.promo ul { list-style: none; border-left: 1px solid #d6d9bd; padding-left: 34px; margin-left: 30px; }
+.promo li { display: flex; align-items: center; gap: 10px; font-size: 14.5px; font-weight: 600; padding: 4px 0; }
+.promo li svg { width: 22px; height: 22px; stroke: var(--text); fill: none; stroke-width: 1.8; }
+.promo img { height: 150px; width: auto; margin: -16px 0 -16px auto; }
+
+/* ---------- 푸른길 산책길 ---------- */
+.trail { background: var(--green-band); color: #fff; padding: 30px 0 18px; position: relative; overflow: hidden; }
+.trail::before { /* 은은한 숲 무늬 */
+  content: ""; position: absolute; inset: 0; opacity: .06;
+  background:
+    radial-gradient(circle at 90% 10%, #fff 0 60px, transparent 61px),
+    radial-gradient(circle at 95% 90%, #fff 0 90px, transparent 91px),
+    radial-gradient(circle at 3% 80%, #fff 0 70px, transparent 71px);
+}
+.trail .wrap { position: relative; }
+.trail-top { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 20px; }
+.trail .eyebrow { color: #e6f0dc; }
+.trail .eyebrow::before { content: "●"; font-size: 9px; }
+.trail h2 { font-size: 30px; font-weight: 900; letter-spacing: -1px; margin: 4px 0 4px; }
+.trail-top p { font-size: 14.5px; opacity: .9; }
+.trail-top .btn { background: #fff; color: var(--green-dark); }
+.trail-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; }
+.trail-map {
+  border: 1px solid rgba(255,255,255,.35); border-radius: 18px; background: rgba(255,255,255,.07);
+  position: relative; height: 240px; padding: 16px 20px;
+}
+.trail-map .chip { display: inline-block; background: #fff; color: var(--text); font-weight: 800; font-size: 13px; padding: 4px 14px; border-radius: 999px; }
+.trail-map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.trail-map .legend { position: absolute; left: 22px; bottom: 14px; display: flex; gap: 22px; font-size: 12px; }
+.trail-map .legend span::before { content: ""; display: inline-block; width: 30px; height: 0; vertical-align: middle; margin-right: 8px; border-top: 3px dashed #fff; }
+.trail-map .legend span.solid::before { border-top-style: solid; }
+.trail-info { display: flex; flex-direction: column; gap: 14px; }
+.trail-dist {
+  border: 1px solid rgba(255,255,255,.4); border-radius: 18px; padding: 16px 24px;
+  background: rgba(255,255,255,.07);
+}
+.trail-dist strong { font-size: 26px; font-weight: 900; }
+.trail-dist span { font-size: 17px; }
+.trail-dist p { font-size: 14px; opacity: .9; margin-top: 4px; }
+.trail-pick { background: #fff; color: var(--text); border-radius: 18px; padding: 16px 24px; flex: 1; }
+.trail-pick h3 { font-size: 16px; font-weight: 900; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+.trail-pick h3::before { content: "♥"; color: var(--green); }
+.trail-pick p { font-size: 14px; line-height: 1.6; }
+.trail-pick small { display: block; color: var(--muted); font-size: 12px; margin-top: 6px; }
+.trail-src { font-size: 11.5px; opacity: .85; margin-top: 12px; }
+
+/* ---------- 바닥글 ---------- */
+.footer { background: var(--footer); color: #e9e6d8; font-size: 13.5px; }
+.footer .wrap { display: flex; justify-content: space-between; height: 48px; align-items: center; }
+.footer .sep { margin: 0 12px; opacity: .5; }
+
+/* ---------- 하위 페이지 머리 ---------- */
+.page-head { background: linear-gradient(180deg, #fbf8ee, #f4efdd); border-bottom: 1px solid var(--line); padding: 40px 0 34px; }
+.page-head .eyebrow { margin-bottom: 4px; }
+.page-head h1 { font-size: 38px; font-weight: 900; letter-spacing: -1.2px; }
+.page-head p { color: var(--muted); font-size: 15.5px; margin-top: 6px; }
+.page-head .crumb { font-size: 12.5px; color: var(--muted); margin-bottom: 14px; }
+.page-head .crumb a:hover { color: var(--green); }
+.page-body { padding: 36px 0 50px; }
+.page-body h2.sub { font-size: 21px; font-weight: 900; margin: 0 0 14px; display: flex; align-items: center; gap: 8px; }
+.page-body .block + .block { margin-top: 40px; }
+.note { font-size: 12.5px; color: var(--muted); margin-top: 12px; }
+
+/* 하위 페이지: 큰 지도 */
+.map.big { flex: none; width: 100%; height: 340px; background-size: 34px 34px; }
+.map.big .pin span { font-size: 13px; padding: 5px 12px; }
+.map.big .pin svg { width: 20px; height: 26px; }
+.store-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 20px; }
+.store-card { padding: 18px 20px; scroll-margin-top: 90px; }
+.store-card h3 { font-size: 17px; font-weight: 900; display: flex; align-items: center; gap: 6px; }
+.store-card h3 svg { width: 15px; height: 19px; fill: var(--green); }
+.store-card p { color: var(--muted); font-size: 13px; margin: 4px 0 12px; }
+.store-card:target { outline: 2px solid var(--green); }
+
+/* 하위 페이지: 큰 카드 */
+.cards3.big .place { padding: 26px 26px 22px; }
+.cards3.big .place h3 { font-size: 19px; }
+.cards3.big .place p { font-size: 14px; margin-bottom: 14px; }
+.cards4.big .prod h3 { font-size: 16px; }
+.cards3.goods-big { grid-template-columns: repeat(6, 1fr); gap: 14px; }  /* 시안 그림이 작아서 너무 크게 키우지 않음 */
+.cards3.goods-big .good img { aspect-ratio: 115 / 96; }
+.cards3.goods-big .good h3 { font-size: 16px; margin-top: 12px; }
+.cards3.goods-big .good .price { font-size: 16px; }
+
+/* 머물 곳 페이지: 숙소 정보 */
+.stay-info { list-style: none; font-size: 13.5px; margin: -4px 0 16px; border-top: 1px dashed var(--line); padding-top: 10px; }
+.stay-info li { padding: 3px 0; }
+.stay-info b { display: inline-block; width: 108px; color: var(--green-dark); }
+.stay-info .won { color: var(--price); font-weight: 800; }
+.cards3.big .place-body .btn-wrap { margin-left: 0; text-align: left; }
+
+/* ---------- 한 그릇 고르기 (묶음 3개) ---------- */
+.bundle-card { display: flex; flex-direction: column; gap: 6px; padding: 18px 20px 16px; transition: .15s; }
+.bundle-card:hover { border-color: var(--green); transform: translateY(-2px); }
+.bundle-card .who { align-self: flex-start; background: var(--green-soft); color: var(--green-dark); font-size: 11.5px; font-weight: 800; padding: 3px 10px; border-radius: 999px; }
+.bundle-card h3 { font-size: 19px; font-weight: 900; letter-spacing: -.5px; }
+.bundle-card .omi-say { font-size: 13px; color: var(--muted); line-height: 1.5; min-height: 39px; }
+.bundle-card ul { list-style: none; font-size: 13px; margin: 2px 0 8px; }
+.bundle-card li::before { content: "· "; color: var(--green); font-weight: 900; }
+.bundle-card .btn { align-self: flex-start; }
+
+/* 한 그릇 고르기 페이지 */
+.pick-nav { display: flex; gap: 12px; margin-bottom: 30px; }
+.pick-nav a { flex: 1; text-align: center; padding: 14px; border-radius: var(--radius); background: #fff; border: 1.5px solid var(--line); font-weight: 800; }
+.pick-nav a small { display: block; font-weight: 600; color: var(--muted); font-size: 12px; }
+.pick-nav a:hover { border-color: var(--green); color: var(--green-dark); }
+.bundle { background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: 28px 30px; scroll-margin-top: 90px; }
+.bundle + .bundle { margin-top: 26px; }
+.bundle-top { display: flex; align-items: center; gap: 18px; margin-bottom: 22px; }
+.bundle-top .tag { font-size: 12px; }
+.bundle-top h2 { font-size: 28px; font-weight: 900; letter-spacing: -1px; }
+.bundle-top p { color: var(--muted); font-size: 14px; }
+.omi-quote { display: flex; align-items: center; gap: 10px; margin-left: auto; max-width: 430px; }
+.omi-quote img { width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--green-soft); flex: none; }
+.omi-quote span { background: var(--cream); border: 1px solid var(--line); border-radius: 16px 16px 16px 4px; padding: 10px 14px; font-size: 14px; font-weight: 600; line-height: 1.5; }
+.bundle-cols { display: grid; grid-template-columns: 1fr 1fr 0.9fr; gap: 18px; }
+.bundle-col h3 { font-size: 13px; font-weight: 800; color: var(--green-dark); letter-spacing: .5px; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+.bundle-col h3 span { color: var(--muted); font-weight: 600; letter-spacing: 0; }
+.item { background: var(--cream); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+.item + .item { margin-top: 10px; }
+.item .kind { display: inline-block; font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: #fff; border: 1px solid var(--line); color: var(--muted); margin-bottom: 6px; }
+.item .kind.real { color: var(--green-dark); border-color: #c9dcb5; }
+.item h4 { font-size: 15.5px; font-weight: 900; margin-bottom: 4px; }
+.item p { font-size: 13px; color: #4a493f; line-height: 1.55; }
+.item .won { color: var(--price); font-weight: 800; }
+.then { display: block; text-align: center; color: var(--green); font-weight: 900; margin: 4px 0; }
+.item-link { display: inline-block; margin-top: 8px; font-size: 12.5px; font-weight: 800; color: var(--green-dark); }
+.item-link::after { content: " ›"; }
+.mini-goods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.mini-goods div { background: var(--cream); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; text-align: center; padding-bottom: 6px; }
+.mini-goods img { width: 100%; aspect-ratio: 115 / 96; object-fit: cover; }
+.mini-goods b { display: block; font-size: 12px; margin-top: 4px; }
+.mini-goods span { font-size: 12px; color: var(--price); font-weight: 800; }
+.steps { display: flex; gap: 8px; margin-top: 18px; }
+.steps div { flex: 1; background: var(--green-soft); border-radius: 12px; padding: 10px 14px; font-size: 13.5px; font-weight: 700; color: var(--green-dark); }
+.steps b { display: block; font-size: 11px; letter-spacing: 1px; opacity: .8; }
+.extra-band { display: flex; gap: 18px; margin-top: 26px; }
+.extra-band .card { flex: 1; padding: 20px 24px; }
+.extra-band h3 { font-size: 17px; font-weight: 900; margin-bottom: 6px; }
+.extra-band p { font-size: 13.5px; color: #4a493f; line-height: 1.6; }
+.counter { font-size: 30px; font-weight: 900; color: var(--green-dark); margin: 6px 0 2px; }
+
+/* 위 메뉴 6칸 */
+.nav { gap: 40px; }
+
+/* 메인 띠 카드: 1박 2일 가격 */
+.bc-price { background: var(--cream); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; margin: 2px 0 4px; }
+.bc-price span { display: block; font-size: 11.5px; color: var(--muted); font-weight: 700; }
+.bc-price strong { font-size: 22px; font-weight: 900; color: var(--price); letter-spacing: -.5px; }
+.bc-price small { margin-left: 6px; font-size: 12px; color: var(--muted); }
+
+/* 묶음 페이지: 1박 2일 주력 상품 */
+.pkg { display: grid; grid-template-columns: 1fr 300px; gap: 22px; background: var(--cream); border: 1px solid var(--line); border-radius: 18px; padding: 22px 24px; }
+.pkg-badge { display: inline-block; background: var(--price); color: #fff; font-size: 11.5px; font-weight: 800; padding: 3px 10px; border-radius: 999px; }
+.pkg-main h3 { font-size: 21px; font-weight: 900; margin: 6px 0 12px; }
+.pkg-main h3 span { font-size: 14px; color: var(--muted); font-weight: 700; margin-left: 4px; }
+.timeline { list-style: none; position: relative; }
+.timeline li { display: grid; grid-template-columns: 96px 1fr auto; gap: 12px; align-items: center; padding: 9px 0; border-bottom: 1px dashed var(--line); }
+.timeline li:last-child { border-bottom: 0; }
+.timeline .when { font-size: 12px; font-weight: 800; color: #fff; background: var(--green); border-radius: 999px; padding: 3px 0; text-align: center; }
+.timeline b { display: block; font-size: 14.5px; }
+.timeline small { font-size: 12.5px; color: var(--muted); }
+.timeline .cost { font-size: 13px; font-weight: 800; color: #4a493f; white-space: nowrap; }
+.pricebox { background: #fff; border: 2px solid var(--green); border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; align-self: start; }
+.pb-label { font-size: 12.5px; font-weight: 800; color: var(--green-dark); }
+.price-opt { display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+.price-opt .party { grid-row: span 2; background: var(--green-soft); color: var(--green-dark); font-weight: 800; font-size: 12px; padding: 3px 9px; border-radius: 999px; align-self: center; }
+.price-opt s { font-size: 12.5px; color: #9a988a; }
+.price-opt strong { font-size: 26px; font-weight: 900; color: var(--price); letter-spacing: -.5px; grid-column: 2; }
+.price-opt small { grid-column: 2; font-size: 12.5px; color: var(--muted); }
+.breakdown { list-style: none; font-size: 12px; color: var(--muted); }
+.breakdown li { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; }
+.breakdown li span:last-child { font-weight: 700; color: #4a493f; text-align: right; }
+.pricebox .btn { align-self: center; margin-top: 4px; }
+.addons-wrap { display: grid; grid-template-columns: 1fr 300px; gap: 22px; margin-top: 20px; }
+.addons-title { font-size: 14px; font-weight: 900; color: var(--green-dark); margin-bottom: 8px; }
+.addons-title span { font-weight: 600; color: var(--muted); font-size: 12.5px; }
+.addons { display: flex; flex-direction: column; gap: 8px; }
+.addon { display: flex; justify-content: space-between; align-items: center; gap: 14px; border: 1px dashed #cfd9bf; border-radius: 12px; padding: 11px 16px; }
+.addon h4 { font-size: 14.5px; font-weight: 900; }
+.addon p { font-size: 12.5px; color: #4a493f; }
+.addon .plus { font-weight: 900; color: var(--green-dark); white-space: nowrap; font-size: 15px; }
+
+/* 푸른길 범례: 돌아오는 길 */
+.trail-map .legend span.dot::before { border-top-style: dotted; opacity: .8; }
+
+/* 근처 휴식처: 카페 */
+.cafe-group + .cafe-group { margin-top: 24px; }
+.cafe-group h3 { font-size: 16px; font-weight: 900; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+.cafe-group h3 span { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.cafe-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.cafe { padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; }
+.cafe-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.cafe h4 { font-size: 16px; font-weight: 900; }
+.walk { background: var(--green-soft); color: var(--green-dark); font-size: 11.5px; font-weight: 800; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+.cafe .ame { font-size: 13px; }
+.cafe .ame b { color: var(--price); font-size: 15px; }
+.cafe .ame .unk { color: var(--muted); font-size: 12px; }
+.cafe p { font-size: 12.5px; color: #4a493f; line-height: 1.5; flex: 1; }
+.cafe small { font-size: 11.5px; color: var(--muted); }
+.cafe .btn { align-self: flex-start; margin-top: 4px; }
+
+/* 진짜 도로로 그린 오리탕 거리 지도 */
+.map-real { border-radius: var(--radius); border: 1px solid var(--line); overflow: hidden; background: #eef1e4; }
+.street-svg { display: block; width: 100%; height: auto; font-family: inherit; }
+.street-svg a { cursor: pointer; }
+.map.map-real-mini { display: block; padding: 0; background: #eef1e4; }
+.map.map-real-mini::before, .map.map-real-mini::after { content: none; }
+.map-real-mini .street-svg { width: 100%; height: 100%; }
+.map-real-mini .map-more { position: absolute; right: 8px; top: 8px; background: var(--green); color: #fff; font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 999px; }
+.map-real-mini .map-credit { position: absolute; right: 8px; bottom: 4px; font-size: 9px; color: #8a8775; }
+.store-card h3 .no { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #c0392b; color: #fff; font-size: 12px; font-weight: 900; }
+
+/* 움직이는 지도 */
+.map-live { background: #fff; }
+.map-go { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--line); background: #fff; }
+.map-go span { font-size: 12.5px; font-weight: 800; color: var(--green-dark); margin-right: 4px; }
+.map-go button { border: 1.5px solid var(--line); background: var(--cream); border-radius: 999px; padding: 4px 12px; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.map-go button:hover { border-color: var(--green); color: var(--green-dark); }
+.map-stage { position: relative; height: 640px; overflow: hidden; cursor: grab; touch-action: none; user-select: none; background: #eef1e4; }
+.map-stage.dragging { cursor: grabbing; }
+.map-stage svg { width: 100%; height: 100%; display: block; }
+.edge-pill { position: absolute; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 6px; background: #fff; border: 1.5px solid #c8d5b5; border-radius: 999px; padding: 5px 12px 5px 8px; font: inherit; font-size: 12.5px; color: var(--green-dark); box-shadow: 0 2px 6px rgba(0,0,0,.12); cursor: pointer; white-space: nowrap; }
+.edge-pill:hover { background: var(--green-soft); border-color: var(--green); }
+.edge-pill .arw { font-style: normal; display: inline-block; color: var(--green); font-size: 13px; }
+.edge-pill small { color: var(--muted); font-weight: 600; }
+.edge-pill[hidden] { display: none; }
+.map-ctrl { position: absolute; right: 14px; top: 64px; display: flex; flex-direction: column; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,.15); }
+.map-ctrl button { width: 36px; height: 34px; border: 0; border-bottom: 1px solid var(--line); background: #fff; font-size: 18px; font-weight: 800; cursor: pointer; color: #333; }
+.map-ctrl button:last-child { border-bottom: 0; font-size: 16px; }
+.map-ctrl button:hover { background: var(--green-soft); }
+.map-north { position: absolute; right: 14px; top: 14px; width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,.92); border: 1px solid #ccc; display: grid; place-items: center; font-size: 12px; font-weight: 900; color: #c0392b; }
+.map-scale { position: absolute; left: 14px; bottom: 30px; background: rgba(255,255,255,.88); padding: 4px 10px; border-radius: 8px; font-size: 11.5px; display: flex; align-items: center; gap: 8px; }
+.map-scale span { display: inline-block; height: 6px; border: 2px solid #333; border-top: 0; }
+.map-hint { position: absolute; left: 14px; top: 14px; background: rgba(255,255,255,.9); padding: 4px 10px; border-radius: 8px; font-size: 11.5px; color: var(--muted); pointer-events: none; }
+.map-credit { position: absolute; right: 10px; bottom: 6px; font-size: 10px; color: #8a8775; pointer-events: none; }
+
+/* 지도 설명 카드 */
+.map-pop { position: absolute; z-index: 5; width: 300px; background: #fff; border-radius: 14px; box-shadow: 0 8px 24px rgba(40,40,20,.25); padding: 14px 16px 12px; cursor: auto; user-select: text; }
+.map-pop::after { content: ""; position: absolute; left: 50%; bottom: -8px; width: 16px; height: 16px; background: #fff; transform: translateX(-50%) rotate(45deg); box-shadow: 3px 3px 6px rgba(0,0,0,.08); }
+.map-pop.below::after { bottom: auto; top: -8px; box-shadow: -3px -3px 6px rgba(0,0,0,.06); }
+.map-pop[hidden] { display: none; }
+.pop-x { position: absolute; right: 8px; top: 6px; border: 0; background: none; font-size: 20px; color: #999; cursor: pointer; line-height: 1; }
+.pop-type { display: inline-block; font-size: 11px; font-weight: 800; color: var(--green-dark); background: var(--green-soft); padding: 2px 8px; border-radius: 999px; }
+.map-pop h4 { font-size: 17px; font-weight: 900; margin: 6px 24px 2px 0; }
+.pop-addr { font-size: 12px; color: var(--muted); }
+.pop-desc { font-size: 13px; margin-top: 8px; line-height: 1.5; }
+.map-pop ul { list-style: none; margin-top: 8px; border-top: 1px dashed var(--line); padding-top: 6px; }
+.map-pop li { display: grid; grid-template-columns: 64px 1fr; gap: 6px; font-size: 12.5px; padding: 2px 0; line-height: 1.45; }
+.map-pop li b { color: var(--green-dark); }
+.pop-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.pop-btn { font-size: 12px; font-weight: 800; padding: 5px 12px; border-radius: 999px; border: 1.5px solid var(--green); color: var(--green-dark); }
+.pop-btn.main { background: var(--green); color: #fff; }
+.pop-btn:hover { filter: brightness(.95); }
+.pop-note { font-size: 10.5px; color: #9a988a; margin-top: 8px; line-height: 1.4; }
+
+/* 오미 봇 — 사이트 색(style.css)과 같은 미나리 초록 · 크림 */
+.omi-bot { position: fixed; right: 24px; bottom: 24px; z-index: 100; font-family: "Pretendard", "Malgun Gothic", sans-serif; }
+
+/* 둥근 오미 버튼 */
+.omi-fab {
+  width: 58px; height: 58px; border-radius: 50%; border: 2.5px solid var(--green, #3d7a2e);
+  background: #fff; padding: 0; cursor: pointer; overflow: hidden;
+  box-shadow: 0 6px 18px rgba(47, 101, 38, .3); transition: transform .15s;
+  display: block; margin-left: auto;
+}
+.omi-fab img { width: 100%; height: 100%; object-fit: cover; }
+.omi-fab:hover { transform: translateY(-3px) rotate(-4deg); }
+.omi-fab:focus-visible { outline: 3px solid #f0a24a; outline-offset: 3px; }
+.omi-bot.open .omi-fab { transform: scale(.85); }
+
+/* "오미에게 물어보세요!" 말풍선 */
+.omi-hint {
+  position: absolute; right: 68px; bottom: 14px; white-space: nowrap;
+  background: #fff; color: var(--green-dark, #2f6526); font-weight: 800; font-size: 12.5px;
+  padding: 6px 12px; border-radius: 14px 14px 4px 14px;
+  box-shadow: 0 4px 14px rgba(0,0,0,.1); border: 1px solid var(--line, #e7e1cd);
+  animation: omi-bob 2.4s ease-in-out infinite;
+}
+@keyframes omi-bob { 50% { transform: translateY(-4px); } }
+
+/* 대화 창 */
+.omi-panel {
+  position: absolute; right: 0; bottom: 72px; width: 380px; height: 560px;
+  background: var(--cream, #faf6ea); border: 1px solid var(--line, #e7e1cd); border-radius: 22px;
+  box-shadow: 0 16px 40px rgba(60, 50, 20, .22); overflow: hidden;
+  display: flex; flex-direction: column;
+}
+.omi-panel[hidden] { display: none; }
+.omi-head {
+  display: flex; align-items: center; gap: 10px; padding: 12px 14px;
+  background: var(--green, #3d7a2e); color: #fff;
+}
+.omi-head img { width: 42px; height: 42px; border-radius: 50%; background: #fff; }
+.omi-head b { display: block; font-size: 16px; }
+.omi-head span { font-size: 12px; opacity: .85; }
+.omi-head div { flex: 1; }
+.omi-reset, .omi-close { background: rgba(255,255,255,.18); color: #fff; border: 0; border-radius: 999px; cursor: pointer; font-family: inherit; }
+.omi-reset { font-size: 12px; padding: 5px 10px; }
+.omi-close { width: 30px; height: 30px; font-size: 20px; line-height: 1; }
+.omi-reset:hover, .omi-close:hover { background: rgba(255,255,255,.32); }
+
+/* 말풍선 */
+.omi-log { flex: 1; overflow-y: auto; padding: 16px 14px 8px; display: flex; flex-direction: column; gap: 10px; }
+.omi-msg { display: flex; gap: 8px; align-items: flex-end; }
+.omi-msg img { width: 30px; height: 30px; border-radius: 50%; flex: none; background: #fff; border: 1px solid var(--line, #e7e1cd); }
+.omi-bubble {
+  max-width: 270px; padding: 10px 14px; font-size: 14px; line-height: 1.6;
+  white-space: pre-line; word-break: keep-all; overflow-wrap: anywhere;
+}
+.omi-msg.bot .omi-bubble { background: #fff; border: 1px solid var(--line, #e7e1cd); border-radius: 16px 16px 16px 4px; }
+.omi-msg.user { justify-content: flex-end; }
+.omi-msg.user .omi-bubble { background: var(--green, #3d7a2e); color: #fff; border-radius: 16px 16px 4px 16px; }
+.omi-link {
+  display: block; margin-top: 8px; padding: 7px 12px; border-radius: 10px; text-align: center;
+  background: var(--green-soft, #e4efd6); color: var(--green-dark, #2f6526); font-weight: 800; font-size: 13px;
+}
+.omi-link:hover { background: #d4e6bf; }
+
+/* 입력 중… */
+.omi-typing { display: flex; gap: 4px; padding: 14px; }
+.omi-typing i { width: 7px; height: 7px; border-radius: 50%; background: #a9b79a; animation: omi-dot 1s infinite; }
+.omi-typing i:nth-child(2) { animation-delay: .15s; }
+.omi-typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes omi-dot { 50% { opacity: .3; transform: translateY(-3px); } }
+
+/* 아래 버튼들 */
+.omi-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px; border-top: 1px dashed var(--line, #e7e1cd); max-height: 124px; overflow-y: auto; }
+.omi-chips button {
+  border: 1.5px solid var(--green, #3d7a2e); background: #fff; color: var(--green-dark, #2f6526);
+  font-family: inherit; font-weight: 700; font-size: 12.5px; padding: 5px 11px; border-radius: 999px; cursor: pointer;
+}
+.omi-chips button:hover { background: var(--green-soft, #e4efd6); }
+
+/* 글 쓰는 칸 */
+.omi-input { display: flex; gap: 6px; padding: 10px 12px 12px; background: #fff; border-top: 1px solid var(--line, #e7e1cd); }
+.omi-input input {
+  flex: 1; border: 1px solid var(--line, #e7e1cd); border-radius: 999px; padding: 9px 14px;
+  font-family: inherit; font-size: 13.5px; background: var(--cream, #faf6ea);
+}
+.omi-input input:focus { outline: 2px solid var(--green, #3d7a2e); outline-offset: -1px; }
+.omi-input button {
+  border: 0; background: var(--green, #3d7a2e); color: #fff; font-family: inherit; font-weight: 800;
+  padding: 0 16px; border-radius: 999px; cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .omi-hint, .omi-typing i { animation: none; }
+}
+
 </style>
 </head>
 <body>
 
+<!-- 머리 메뉴 -->
+<header class="header">
+  <div class="wrap">
+    <a class="logo" href="main.html"><img src="images/logo.png" alt="">오리탕 거리</a>
+    <nav class="nav">
+      <a href="main.html" class="on">기획전</a>
+      <a href="bundles.html">한 그릇 고르기</a>
+      <a href="street.html">오리탕 거리</a>
+      <a href="stay.html">머물 곳</a>
+      <a href="rest.html">근처 휴식처</a>
+      <a href="goods.html">오미 굿즈</a>
+      <a href="mvp.html">9곳 비교</a>
+    </nav>
+    <a class="btn btn-fill" href="bundles.html">지금 고르기</a>
+  </div>
+</header>
+
+<!-- 첫 화면 -->
 <section class="hero">
   <div class="wrap">
     <img class="hero-tower" src="images/hero-tower.png" alt="">
@@ -133,19 +579,243 @@ body { min-width: 0; }
   </div>
 </section>
 
-<section class="menu">
+<!-- 오리탕 거리 -->
+<section class="sec">
   <div class="wrap">
-    <ul>
-      <li><a class="card" href="bundles.html">한 그릇 고르기</a></li>
-      <li><a class="card" href="street.html">오리탕 거리</a></li>
-      <li><a class="card" href="stay.html">머물 곳</a></li>
-      <li><a class="card" href="rest.html">근처 휴식처</a></li>
-      <li><a class="card" href="trail.html">푸른길 산책길</a></li>
-      <li><a class="card" href="home-bowl.html">집에서 한 그릇</a></li>
-      <li><a class="card" href="goods.html">오미 굿즈</a></li>
-      <li><a class="card" href="promo.html">경기 날 혜택</a></li>
-      <li><a class="card" href="omi-bot.html">오미 봇</a></li>
-    </ul>
+    <div class="sec-head">
+      <div class="eyebrow"><svg viewBox="0 0 24 30"><path d="M12 0C5.4 0 0 5.4 0 12c0 9 12 18 12 18s12-9 12-18C24 5.4 18.6 0 12 0zm0 17a5 5 0 110-10 5 5 0 010 10z"/></svg>Duck Soup Street</div>
+      <h2>오리탕 거리</h2>
+      <p>광주 오리탕을 제대로<br>만날 수 있는 거리에요.</p>
+      <a class="btn btn-line btn-sm" href="street.html">전체 가게 보기</a>
+    </div>
+    <div class="sec-body street">
+      <a class="map map-real-mini" href="street.html" title="오리탕 거리 지도 크게 보기"><svg class="street-svg mini" viewBox="710 1080 600 240" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="광주 오리요리거리 지도"><style>
+.m-bg{fill:#eef1e4}.m-park{fill:#cfe3b8}.m-railarea{fill:#e3e0d8}.m-rail{fill:none;stroke:#8f8b80;stroke-width:3;stroke-dasharray:10 6}
+.m-parking{fill:#e4e1d6;stroke:#d6d2c2;stroke-width:1}.m-bld{fill:#e2ddcc;stroke:#d3cdb8;stroke-width:1}
+.m-case{fill:none;stroke:#d9d3bf;stroke-linecap:round;stroke-linejoin:round}.m-road{fill:none;stroke:#fff;stroke-linecap:round;stroke-linejoin:round}
+.m-major{stroke:#fff6dc}.m-foot{fill:none;stroke:#c9c3ad;stroke-width:1.6;stroke-dasharray:3 3}
+.m-rlabel{font-size:10.5px;fill:#9a9580;font-weight:600}.m-rmajor{font-size:13px;fill:#7c7660;font-weight:800;letter-spacing:1px}
+.m-zone{fill:rgba(61,122,46,.09);stroke:#3d7a2e;stroke-width:2;stroke-dasharray:6 5}.m-zone-label{font-size:15px;font-weight:900;fill:#2f6526}
+.m-land rect{opacity:.93}.m-land-tx{fill:#fff;font-size:15px;font-weight:900}.m-land-sub{fill:#eef;font-size:11.5px;font-weight:700;opacity:.9}
+.m-stay circle{fill:#6b5ca5}.m-ico{fill:none;stroke:#fff;stroke-width:1.6}.m-stayl-bg{fill:#fff;stroke:#cfc7ea}.m-stayl-tx{font-size:11.5px;font-weight:700;fill:#4c3f86}
+.m-cafe circle{fill:#9a6b3f;stroke:#fff;stroke-width:2}.m-cafe-tx{font-size:11.5px;font-weight:700;fill:#7a522c;paint-order:stroke;stroke:#fff;stroke-width:3px}
+.m-shop-dot{fill:#c0392b;stroke:#fff;stroke-width:2.5}.m-shop-no{fill:#fff;font-size:12px;font-weight:900}
+.m-shopl-bg{fill:#fff;stroke:#e6b3ad}.m-shopl-tx{font-size:12px;font-weight:800;fill:#2a2a22}
+.m-shop:hover .m-shopl-bg{fill:#fde9e6}
+.m-hit{animation:m-pulse 1.4s ease-out 2}
+@keyframes m-pulse{0%{filter:drop-shadow(0 0 0 rgba(240,162,74,0))}30%{filter:drop-shadow(0 0 10px rgba(240,162,74,1))}100%{filter:drop-shadow(0 0 0 rgba(240,162,74,0))}}
+</style><rect x="-2000" y="-2000" width="7422" height="6441" class="m-bg"/><path d="M1196.4 918.5 L1147.3 1067.1 L1179.6 1077.7 L1182.3 1069.4 L1219.4 1081.6 L1262.8 950.4 L1223.1 937.4 L1226.1 928.2 L1196.4 918.5 Z" class="m-parking"/><path d="M1201.9 1198.4 L1272.9 1223.4 L1316.3 1101.3 L1306.7 1097.9 L1309.1 1091.1 L1298.8 1087.5 L1302.3 1077.7 L1262.5 1063.6 L1258.6 1074.5 L1254.1 1072.9 L1251.1 1081.3 L1244.4 1078.9 L1201.9 1198.4 Z" class="m-bld"/><path d="M731.8 1163.0 L780.4 1178.8 L779.3 1182.0 L792.6 1186.3 L817.1 1111.2 L809.6 1108.7 L796.8 1109.1 L776.0 1114.6 L752.2 1129.4 L736.9 1147.6 L731.8 1163.0 Z" class="m-bld"/><path d="M1303.5 1039.4 L1336.5 1051.4 L1357.1 995.1 L1324.1 983.1 L1303.5 1039.4 Z" class="m-bld"/><path d="M1333.8 1284.3 L1324.1 1291.9 L1311.4 1328.1 L1389.7 1355.5 L1403.6 1316.0 L1398.9 1306.3 L1333.8 1284.3 Z" class="m-bld"/><path d="M604.3 1292.8 L601.1 1290.8 L598.9 1289.1 L597.8 1287.4 L595.9 1281.7 L595.0 1271.2 L595.9 1264.9 L600.7 1250.4 L606.1 1242.6 L612.6 1235.8 L617.9 1231.6 L625.3 1228.1 L629.6 1228.3 L718.9 1256.6 L694.8 1341.7 L691.2 1340.6 L691.2 1344.4 L690.6 1347.3 L688.9 1348.6 L686.9 1349.4 L684.4 1349.6 L681.9 1349.1 L680.0 1347.9 L678.4 1345.8 L676.6 1345.2 L674.8 1351.4 L620.7 1334.3 L621.6 1331.4 L610.2 1328.2 L610.1 1325.1 L607.6 1325.3 L605.3 1325.1 L602.5 1324.1 L601.2 1322.8 L599.5 1321.0 L598.8 1319.6 L598.5 1317.9 L598.8 1315.4 L600.5 1312.8 L602.7 1310.6 L598.9 1309.1 L604.3 1292.8 Z" class="m-bld"/><path d="M553.5 1444.2 L612.8 1463.8 L614.3 1459.5 L626.9 1463.7 L639.2 1426.9 L629.4 1423.6 L644.9 1377.3 L632.1 1373.1 L636.7 1359.2 L621.9 1354.3 L604.5 1406.7 L609.7 1408.4 L600.0 1437.5 L560.1 1424.3 L553.5 1444.2 Z" class="m-bld"/><path d="M572.5 1076.7 L570.1 1079.2 L571.7 1080.6 L567.0 1085.8 L568.6 1087.4 L557.1 1099.8 L606.2 1139.4 L609.6 1139.1 L612.9 1137.3 L615.9 1135.0 L617.6 1132.4 L618.0 1129.9 L617.8 1125.8 L619.1 1125.0 L628.4 1133.1 L635.1 1125.5 L572.5 1076.7 Z" class="m-bld"/><path d="M1331.4 1427.8 L1347.9 1433.4 L1372.9 1359.4 L1313.0 1339.3 L1307.1 1356.7 L1350.5 1371.2 L1331.4 1427.8 Z" class="m-bld"/><path d="M723.4 1140.1 L701.6 1223.5 L762.1 1272.1 L835.7 1326.5 L967.6 1372.8 L1100.5 1419.5 L1223.4 1459.8" stroke-width="9.5" class="m-case"/><path d="M1347.1 741.3 L1320.9 812.5 L1303.2 860.8 L1240.0 1034.4 L1203.1 1135.7 L1175.8 1214.0" stroke-width="9.5" class="m-case"/><path d="M870.0 1221.8 L1009.0 1267.2" stroke-width="9.5" class="m-case"/><path d="M1023.8 208.9 L985.5 326.6 L977.5 351.0 L943.9 458.1 L909.3 565.1 L859.9 718.0 L806.3 890.8 L777.9 980.7 L771.7 1000.3 L764.0 1024.6 L748.9 1072.4" stroke-width="9.5" class="m-case"/><path d="M978.5 1055.7 L1128.2 1108.3" stroke-width="9.5" class="m-case"/><path d="M900.3 1123.1 L918.4 1098.2 L978.5 1055.7 L1043.2 1007.1 L1169.4 913.5 L1194.3 906.4" stroke-width="9.5" class="m-case"/><path d="M1217.8 834.4 L1194.3 906.4 L1128.2 1108.3" stroke-width="9.5" class="m-case"/><path d="M976.0 911.3 L1043.2 1007.1" stroke-width="9.5" class="m-case"/><path d="M4399.7 2831.9 L4373.1 2815.9 L4341.1 2798.2 L4259.2 2760.4 L4188.2 2733.8 L4122.7 2718.3 L4097.6 2712.9 L4080.8 2709.3 L4060.8 2705.0 L4032.5 2701.7 L3994.0 2699.5 L3951.2 2699.9 L3920.2 2701.5 L3898.1 2703.7 L3847.8 2711.6 L3759.9 2721.0 L3719.8 2706.3 L3693.1 2669.5 L3600.0 2581.4 L3485.0 2476.3 L3324.9 2324.2 L3243.6 2252.4 L3165.1 2188.2 L3109.7 2137.3 L2978.2 2014.5 L2971.3 2008.2 L2811.8 1862.5 L2712.1 1771.9 L2666.3 1728.4 L2651.0 1718.0 L2636.1 1710.4 L2610.2 1699.8 L2522.5 1671.9 L2485.7 1654.0 L2365.4 1610.9 L2083.0 1511.0 L2053.6 1501.4 L1982.1 1478.0 L1899.6 1451.1 L1811.1 1422.1 L1745.1 1400.4 L1697.7 1385.7 L1418.9 1293.9 L1296.4 1253.9 L1175.8 1214.0 L900.3 1123.1 L826.4 1098.3 L748.9 1072.4 L690.3 1053.3 L678.6 1049.5 L597.6 1023.1 L455.7 976.2 L269.2 915.4 L154.9 876.8" stroke-width="16.5" class="m-case"/><path d="M690.9 1504.4 L729.0 1379.7" stroke-width="7.0" class="m-case"/><path d="M542.7 1371.1 L560.8 1360.4 L568.1 1332.2 L569.3 1317.3 L574.0 1293.0 L555.7 1268.2 L633.1 1208.6" stroke-width="7.0" class="m-case"/><path d="M1240.0 1034.4 L1361.8 1079.0 L1482.6 1117.5" stroke-width="9.5" class="m-case"/><path d="M1009.0 1267.2 L1142.1 1310.8" stroke-width="9.5" class="m-case"/><path d="M1175.8 1214.0 L1142.1 1310.8 L1100.5 1419.5 L1066.7 1514.3 L1031.2 1612.9" stroke-width="9.5" class="m-case"/><path d="M1128.2 1108.3 L1203.1 1135.7" stroke-width="9.5" class="m-case"/><path d="M771.9 1529.0 L804.8 1427.1 L835.7 1326.5 L870.0 1221.8 L900.3 1123.1" stroke-width="9.5" class="m-case"/><path d="M1418.9 1293.9 L1384.0 1390.5 L1346.3 1499.3 L1312.8 1587.8 L1275.5 1691.2" stroke-width="9.5" class="m-case"/><path d="M1384.0 1390.5 L1581.3 1458.4" stroke-width="9.5" class="m-case"/><path d="M729.0 1379.7 L762.1 1272.1" stroke-width="7.0" class="m-case"/><path d="M967.6 1372.8 L935.7 1471.6" stroke-width="9.5" class="m-case"/><path d="M1502.3 696.7 L1472.0 783.6 L1430.1 901.6 L1361.8 1079.0 L1320.4 1189.7 L1296.4 1253.9 L1223.4 1459.8 L1187.1 1554.2 L1149.8 1651.0 L1115.7 1748.1 L1112.8 1756.4" stroke-width="16.5" class="m-case"/><path d="M572.7 1061.2 L640.0 1104.4" stroke-width="7.0" class="m-case"/><path d="M826.4 1098.3 L819.2 1083.4 L815.1 1066.1 L815.9 1048.0 L818.9 1022.7" stroke-width="10.5" class="m-case"/><path d="M816.4 1024.5 L797.8 1021.9 L786.8 1018.1 L781.0 1012.5 L771.7 1000.3" stroke-width="10.5" class="m-case"/><path d="M764.0 1024.6 L738.5 1038.0 L711.9 1048.7 L690.3 1053.3" stroke-width="10.5" class="m-case"/><path d="M678.6 1049.5 L686.5 1068.9 L687.2 1081.6 L684.3 1098.2 L683.1 1120.0" stroke-width="10.5" class="m-case"/><path d="M135.0 1523.2 L316.8 1385.9 L374.4 1343.6 L404.2 1322.1 L489.8 1259.9 L573.3 1199.5 L683.1 1120.0 L748.9 1072.4 L816.4 1024.5 L818.9 1022.7 L976.0 911.3 L1127.5 805.5 L1194.1 758.2" stroke-width="16.5" class="m-case"/><path d="M723.4 1140.1 L701.6 1223.5 L762.1 1272.1 L835.7 1326.5 L967.6 1372.8 L1100.5 1419.5 L1223.4 1459.8" stroke-width="7" class="m-road"/><path d="M1347.1 741.3 L1320.9 812.5 L1303.2 860.8 L1240.0 1034.4 L1203.1 1135.7 L1175.8 1214.0" stroke-width="7" class="m-road"/><path d="M870.0 1221.8 L1009.0 1267.2" stroke-width="7" class="m-road"/><path d="M1023.8 208.9 L985.5 326.6 L977.5 351.0 L943.9 458.1 L909.3 565.1 L859.9 718.0 L806.3 890.8 L777.9 980.7 L771.7 1000.3 L764.0 1024.6 L748.9 1072.4" stroke-width="7" class="m-road"/><path d="M978.5 1055.7 L1128.2 1108.3" stroke-width="7" class="m-road"/><path d="M900.3 1123.1 L918.4 1098.2 L978.5 1055.7 L1043.2 1007.1 L1169.4 913.5 L1194.3 906.4" stroke-width="7" class="m-road"/><path d="M1217.8 834.4 L1194.3 906.4 L1128.2 1108.3" stroke-width="7" class="m-road"/><path d="M976.0 911.3 L1043.2 1007.1" stroke-width="7" class="m-road"/><path d="M4399.7 2831.9 L4373.1 2815.9 L4341.1 2798.2 L4259.2 2760.4 L4188.2 2733.8 L4122.7 2718.3 L4097.6 2712.9 L4080.8 2709.3 L4060.8 2705.0 L4032.5 2701.7 L3994.0 2699.5 L3951.2 2699.9 L3920.2 2701.5 L3898.1 2703.7 L3847.8 2711.6 L3759.9 2721.0 L3719.8 2706.3 L3693.1 2669.5 L3600.0 2581.4 L3485.0 2476.3 L3324.9 2324.2 L3243.6 2252.4 L3165.1 2188.2 L3109.7 2137.3 L2978.2 2014.5 L2971.3 2008.2 L2811.8 1862.5 L2712.1 1771.9 L2666.3 1728.4 L2651.0 1718.0 L2636.1 1710.4 L2610.2 1699.8 L2522.5 1671.9 L2485.7 1654.0 L2365.4 1610.9 L2083.0 1511.0 L2053.6 1501.4 L1982.1 1478.0 L1899.6 1451.1 L1811.1 1422.1 L1745.1 1400.4 L1697.7 1385.7 L1418.9 1293.9 L1296.4 1253.9 L1175.8 1214.0 L900.3 1123.1 L826.4 1098.3 L748.9 1072.4 L690.3 1053.3 L678.6 1049.5 L597.6 1023.1 L455.7 976.2 L269.2 915.4 L154.9 876.8" stroke-width="14" class="m-road m-major"/><path d="M690.9 1504.4 L729.0 1379.7" stroke-width="4.5" class="m-road"/><path d="M542.7 1371.1 L560.8 1360.4 L568.1 1332.2 L569.3 1317.3 L574.0 1293.0 L555.7 1268.2 L633.1 1208.6" stroke-width="4.5" class="m-road"/><path d="M1240.0 1034.4 L1361.8 1079.0 L1482.6 1117.5" stroke-width="7" class="m-road"/><path d="M1009.0 1267.2 L1142.1 1310.8" stroke-width="7" class="m-road"/><path d="M1175.8 1214.0 L1142.1 1310.8 L1100.5 1419.5 L1066.7 1514.3 L1031.2 1612.9" stroke-width="7" class="m-road"/><path d="M1128.2 1108.3 L1203.1 1135.7" stroke-width="7" class="m-road"/><path d="M771.9 1529.0 L804.8 1427.1 L835.7 1326.5 L870.0 1221.8 L900.3 1123.1" stroke-width="7" class="m-road"/><path d="M1418.9 1293.9 L1384.0 1390.5 L1346.3 1499.3 L1312.8 1587.8 L1275.5 1691.2" stroke-width="7" class="m-road"/><path d="M1384.0 1390.5 L1581.3 1458.4" stroke-width="7" class="m-road"/><path d="M729.0 1379.7 L762.1 1272.1" stroke-width="4.5" class="m-road"/><path d="M967.6 1372.8 L935.7 1471.6" stroke-width="7" class="m-road"/><path d="M1502.3 696.7 L1472.0 783.6 L1430.1 901.6 L1361.8 1079.0 L1320.4 1189.7 L1296.4 1253.9 L1223.4 1459.8 L1187.1 1554.2 L1149.8 1651.0 L1115.7 1748.1 L1112.8 1756.4" stroke-width="14" class="m-road m-major"/><path d="M572.7 1061.2 L640.0 1104.4" stroke-width="4.5" class="m-road"/><path d="M826.4 1098.3 L819.2 1083.4 L815.1 1066.1 L815.9 1048.0 L818.9 1022.7" stroke-width="8" class="m-road"/><path d="M816.4 1024.5 L797.8 1021.9 L786.8 1018.1 L781.0 1012.5 L771.7 1000.3" stroke-width="8" class="m-road"/><path d="M764.0 1024.6 L738.5 1038.0 L711.9 1048.7 L690.3 1053.3" stroke-width="8" class="m-road"/><path d="M678.6 1049.5 L686.5 1068.9 L687.2 1081.6 L684.3 1098.2 L683.1 1120.0" stroke-width="8" class="m-road"/><path d="M135.0 1523.2 L316.8 1385.9 L374.4 1343.6 L404.2 1322.1 L489.8 1259.9 L573.3 1199.5 L683.1 1120.0 L748.9 1072.4 L816.4 1024.5 L818.9 1022.7 L976.0 911.3 L1127.5 805.5 L1194.1 758.2" stroke-width="14" class="m-road m-major"/><path id="mini-rl0" d="M723.4 1140.1 L701.6 1223.5 L762.1 1272.1 L835.7 1326.5 L967.6 1372.8 L1100.5 1419.5 L1223.4 1459.8" fill="none" stroke="none"/><text class="m-rlabel" dy="3.5"><textPath href="#mini-rl0" startOffset="50%" text-anchor="middle">경열로233번길</textPath></text><path id="mini-rl1" d="M1175.8 1214.0 L1203.1 1135.7 L1240.0 1034.4 L1303.2 860.8 L1320.9 812.5 L1347.1 741.3" fill="none" stroke="none"/><text class="m-rlabel" dy="3.5"><textPath href="#mini-rl1" startOffset="50%" text-anchor="middle">경양로135번길</textPath></text><path id="mini-rl2" d="M771.9 1529.0 L804.8 1427.1 L835.7 1326.5 L870.0 1221.8 L900.3 1123.1" fill="none" stroke="none"/><text class="m-rlabel" dy="3.5"><textPath href="#mini-rl2" startOffset="50%" text-anchor="middle">중가로37번길</textPath></text><path id="mini-rl3" d="M748.9 1072.4 L764.0 1024.6 L771.7 1000.3 L777.9 980.7 L806.3 890.8 L859.9 718.0 L909.3 565.1 L943.9 458.1 L977.5 351.0 L985.5 326.6 L1023.8 208.9" fill="none" stroke="none"/><text class="m-rlabel" dy="3.5"><textPath href="#mini-rl3" startOffset="50%" text-anchor="middle">무등로202번길</textPath></text><path id="mini-rl4" d="M900.3 1123.1 L918.4 1098.2 L978.5 1055.7 L1043.2 1007.1 L1169.4 913.5 L1194.3 906.4" fill="none" stroke="none"/><text class="m-rlabel" dy="3.5"><textPath href="#mini-rl4" startOffset="50%" text-anchor="middle">경양로119번길</textPath></text><path id="mini-rl5" d="M1128.2 1108.3 L1194.3 906.4 L1217.8 834.4" fill="none" stroke="none"/><text class="m-rlabel" dy="3.5"><textPath href="#mini-rl5" startOffset="50%" text-anchor="middle">중흥로118번길</textPath></text><path id="mini-rl6" d="M154.9 876.8 L269.2 915.4 L455.7 976.2 L597.6 1023.1 L678.6 1049.5 L690.3 1053.3 L748.9 1072.4 L826.4 1098.3 L900.3 1123.1 L1175.8 1214.0 L1296.4 1253.9 L1418.9 1293.9 L1697.7 1385.7 L1745.1 1400.4 L1811.1 1422.1 L1899.6 1451.1 L1982.1 1478.0 L2053.6 1501.4 L2083.0 1511.0 L2365.4 1610.9 L2485.7 1654.0 L2522.5 1671.9 L2610.2 1699.8 L2636.1 1710.4 L2651.0 1718.0 L2666.3 1728.4 L2712.1 1771.9 L2811.8 1862.5 L2971.3 2008.2 L2978.2 2014.5 L3109.7 2137.3 L3165.1 2188.2 L3243.6 2252.4 L3324.9 2324.2 L3485.0 2476.3 L3600.0 2581.4 L3693.1 2669.5 L3719.8 2706.3 L3759.9 2721.0 L3847.8 2711.6 L3898.1 2703.7 L3920.2 2701.5 L3951.2 2699.9 L3994.0 2699.5 L4032.5 2701.7 L4060.8 2705.0 L4080.8 2709.3 L4097.6 2712.9 L4122.7 2718.3 L4188.2 2733.8 L4259.2 2760.4 L4341.1 2798.2 L4373.1 2815.9 L4399.7 2831.9" fill="none" stroke="none"/><text class="m-rlabel m-rmajor" dy="4"><textPath href="#mini-rl6" startOffset="50%" text-anchor="middle">경양로</textPath></text><path id="mini-rl7" d="M690.9 1504.4 L729.0 1379.7" fill="none" stroke="none"/><text class="m-rlabel m-rmajor" dy="4"><textPath href="#mini-rl7" startOffset="50%" text-anchor="middle">중가로</textPath></text><path id="mini-rl8" d="M1031.2 1612.9 L1066.7 1514.3 L1100.5 1419.5 L1142.1 1310.8 L1175.8 1214.0" fill="none" stroke="none"/><text class="m-rlabel" dy="3.5"><textPath href="#mini-rl8" startOffset="50%" text-anchor="middle">중가로51번길</textPath></text><path id="mini-rl9" d="M1275.5 1691.2 L1312.8 1587.8 L1346.3 1499.3 L1384.0 1390.5 L1418.9 1293.9" fill="none" stroke="none"/><text class="m-rlabel" dy="3.5"><textPath href="#mini-rl9" startOffset="50%" text-anchor="middle">중가로65번길</textPath></text><path id="mini-rl10" d="M1112.8 1756.4 L1115.7 1748.1 L1149.8 1651.0 L1187.1 1554.2 L1223.4 1459.8 L1296.4 1253.9 L1320.4 1189.7 L1361.8 1079.0 L1430.1 901.6 L1472.0 783.6 L1502.3 696.7" fill="none" stroke="none"/><text class="m-rlabel m-rmajor" dy="4"><textPath href="#mini-rl10" startOffset="50%" text-anchor="middle">경열로</textPath></text><path id="mini-rl11" d="M135.0 1523.2 L316.8 1385.9 L374.4 1343.6 L404.2 1322.1 L489.8 1259.9 L573.3 1199.5 L683.1 1120.0 L748.9 1072.4 L816.4 1024.5 L818.9 1022.7 L976.0 911.3 L1127.5 805.5 L1194.1 758.2" fill="none" stroke="none"/><text class="m-rlabel m-rmajor" dy="4"><textPath href="#mini-rl11" startOffset="50%" text-anchor="middle">태봉로</textPath></text><g data-key="zone" data-x="990" data-y="1200"><ellipse cx="990" cy="1200" rx="154" ry="280" class="m-zone"/><text x="843" y="960" text-anchor="end" class="m-zone-label">광주 오리요리거리</text></g><g class="m-land" data-key="nc" data-x="1261" data-y="1141"><rect x="1206" y="1111" width="110" height="60" rx="10" fill="#5b6b8c"/><text x="1261" y="1137" text-anchor="middle" class="m-land-tx">NC백화점</text><text x="1261" y="1156" text-anchor="middle" class="m-land-sub">광주역점</text></g><g class="m-land" data-key="station" data-x="1653" data-y="291"><rect x="1598" y="261" width="110" height="60" rx="10" fill="#3f5f8f"/><text x="1653" y="287" text-anchor="middle" class="m-land-tx">광주역</text><text x="1653" y="306" text-anchor="middle" class="m-land-sub">기차역</text></g><g class="m-land" data-key="market" data-x="1958" data-y="1109"><rect x="1903" y="1079" width="110" height="60" rx="10" fill="#8a6d3b"/><text x="1958" y="1105" text-anchor="middle" class="m-land-tx">중흥시장</text><text x="1958" y="1124" text-anchor="middle" class="m-land-sub">시장</text></g><g class="m-land" data-key="pureun" data-x="2985" data-y="608"><rect x="2917" y="578" width="136" height="60" rx="10" fill="#2f6526"/><text x="2985" y="604" text-anchor="middle" class="m-land-tx">푸른길 계림동</text><text x="2985" y="623" text-anchor="middle" class="m-land-sub">산책 반환점</text></g><g class="m-land" data-key="yudong-x" data-x="1128" data-y="1753"><rect x="1073" y="1723" width="110" height="60" rx="10" fill="#6b6a5c"/><text x="1128" y="1749" text-anchor="middle" class="m-land-tx">유동사거리</text><text x="1128" y="1768" text-anchor="middle" class="m-land-sub">교차로</text></g><a href="stay.html"><g class="m-stay" data-key="stay-20hz" data-x="1030" data-y="1442"><circle cx="1030" cy="1442" r="9"/><path d="M1025 1445v-6M1025 1443h10v2M1035 1443v-2.5a1.5 1.5 0 0 0-1.5-1.5h-3.5v4" class="m-ico"/><rect x="1043" y="1431" width="126" height="22" rx="11" class="m-stayl-bg"/><text x="1106" y="1447" text-anchor="middle" class="m-stayl-tx">광주역 20헤르츠</text></g></a><a href="stay.html"><g class="m-stay" data-key="stay-baobab" data-x="941" data-y="1342"><circle cx="941" cy="1342" r="9"/><path d="M936 1345v-6M936 1343h10v2M946 1343v-2.5a1.5 1.5 0 0 0-1.5-1.5h-3.5v4" class="m-ico"/><rect x="954" y="1331" width="114" height="22" rx="11" class="m-stayl-bg"/><text x="1011" y="1347" text-anchor="middle" class="m-stayl-tx">그랑메종 바오밥</text></g></a><a href="stay.html"><g class="m-stay" data-key="stay-yeogi" data-x="1605" data-y="1189"><circle cx="1605" cy="1189" r="9"/><path d="M1600 1192v-6M1600 1190h10v2M1610 1190v-2.5a1.5 1.5 0 0 0-1.5-1.5h-3.5v4" class="m-ico"/><rect x="1618" y="1178" width="152" height="22" rx="11" class="m-stayl-bg"/><text x="1694" y="1194" text-anchor="middle" class="m-stayl-tx">호텔여기어때 광주역점</text></g></a><a href="stay.html"><g class="m-stay" data-key="stay-labe" data-x="1099" data-y="881"><circle cx="1099" cy="881" r="9"/><path d="M1094 884v-6M1094 882h10v2M1104 882v-2.5a1.5 1.5 0 0 0-1.5-1.5h-3.5v4" class="m-ico"/><rect x="1112" y="870" width="64" height="22" rx="11" class="m-stayl-bg"/><text x="1144" y="885" text-anchor="middle" class="m-stayl-tx">라베호텔</text></g></a><a href="stay.html"><g class="m-stay" data-key="stay-havenue" data-x="710" data-y="699"><circle cx="710" cy="699" r="9"/><path d="M705 702v-6M705 700h10v2M715 700v-2.5a1.5 1.5 0 0 0-1.5-1.5h-3.5v4" class="m-ico"/><rect x="723" y="688" width="176" height="22" rx="11" class="m-stayl-bg"/><text x="811" y="703" text-anchor="middle" class="m-stayl-tx">에이치에비뉴 호텔 신안점</text></g></a><a href="stay.html"><g class="m-stay" data-key="stay-easy" data-x="486" data-y="961"><circle cx="486" cy="961" r="9"/><path d="M481 964v-6M481 962h10v2M491 962v-2.5a1.5 1.5 0 0 0-1.5-1.5h-3.5v4" class="m-ico"/><rect x="499" y="950" width="102" height="22" rx="11" class="m-stayl-bg"/><text x="550" y="965" text-anchor="middle" class="m-stayl-tx">이지스테이호텔</text></g></a><a href="rest.html#cafe"><g class="m-cafe" data-key="cafe-orimu" data-x="1007" data-y="1183"><circle cx="1007" cy="1183" r="7"/><text x="1017" y="1174" class="m-cafe-tx">오리무중</text></g></a><a href="rest.html#cafe"><g class="m-cafe" data-key="cafe-mega" data-x="1254" data-y="1267"><circle cx="1254" cy="1267" r="7"/><text x="1264" y="1258" class="m-cafe-tx">메가MGC커피</text></g></a><a href="rest.html#cafe"><g class="m-cafe" data-key="cafe-yudong" data-x="1058" data-y="1500"><circle cx="1058" cy="1500" r="7"/><text x="1068" y="1491" class="m-cafe-tx">카페유동</text></g></a><a href="rest.html#cafe"><g class="m-cafe" data-key="cafe-compose" data-x="1176" data-y="1706"><circle cx="1176" cy="1706" r="7"/><text x="1186" y="1697" class="m-cafe-tx">컴포즈커피</text></g></a><a href="rest.html#cafe"><g class="m-cafe" data-key="cafe-happy" data-x="1269" data-y="1771"><circle cx="1269" cy="1771" r="7"/><text x="1279" y="1762" class="m-cafe-tx">행복커피</text></g></a><a href="rest.html#cafe"><g class="m-cafe" data-key="cafe-view" data-x="1245" data-y="1886"><circle cx="1245" cy="1886" r="7"/><text x="1255" y="1877" class="m-cafe-tx">카페뷰</text></g></a><a href="rest.html#cafe"><g class="m-cafe" data-key="cafe-nuun" data-x="987" data-y="2168"><circle cx="987" cy="2168" r="7"/><text x="997" y="2159" class="m-cafe-tx">더누문</text></g></a><a href="street.html#youngmi" class="m-shop"><title>영미오리탕</title><circle cx="967" cy="1178" r="11" class="m-shop-dot"/><text x="967" y="1183" text-anchor="middle" class="m-shop-no">1</text><rect x="928" y="1141" width="76" height="22" rx="11" class="m-shopl-bg"/><text x="967" y="1157" text-anchor="middle" class="m-shopl-tx">영미오리탕</text></a><a href="street.html#taehwa" class="m-shop"><title>태화오리탕</title><circle cx="903" cy="1256" r="11" class="m-shop-dot"/><text x="903" y="1260" text-anchor="middle" class="m-shop-no">2</text><rect x="814" y="1265" width="76" height="22" rx="11" class="m-shopl-bg"/><text x="853" y="1280" text-anchor="middle" class="m-shopl-tx">태화오리탕</text></a><a href="street.html#youngyang" class="m-shop"><title>영양오리탕</title><circle cx="905" cy="1181" r="11" class="m-shop-dot"/><text x="905" y="1185" text-anchor="middle" class="m-shop-no">3</text><rect x="812" y="1170" width="76" height="22" rx="11" class="m-shopl-bg"/><text x="850" y="1185" text-anchor="middle" class="m-shopl-tx">영양오리탕</text></a><a href="street.html#pungnyeon" class="m-shop"><title>풍년오리탕</title><circle cx="999" cy="1123" r="11" class="m-shop-dot"/><text x="999" y="1127" text-anchor="middle" class="m-shop-no">4</text><rect x="1011" y="1092" width="76" height="22" rx="11" class="m-shopl-bg"/><text x="1050" y="1107" text-anchor="middle" class="m-shopl-tx">풍년오리탕</text></a><a href="street.html#youngil" class="m-shop"><title>영일오리탕</title><circle cx="1025" cy="1200" r="11" class="m-shop-dot"/><text x="1025" y="1205" text-anchor="middle" class="m-shop-no">5</text><rect x="1037" y="1209" width="76" height="22" rx="11" class="m-shopl-bg"/><text x="1075" y="1225" text-anchor="middle" class="m-shopl-tx">영일오리탕</text></a><a href="street.html#jangseong" class="m-shop"><title>장성오리탕</title><circle cx="1096" cy="1165" r="11" class="m-shop-dot"/><text x="1096" y="1169" text-anchor="middle" class="m-shop-no">6</text><rect x="1112" y="1154" width="76" height="22" rx="11" class="m-shopl-bg"/><text x="1150" y="1169" text-anchor="middle" class="m-shopl-tx">장성오리탕</text></a><a href="street.html#hyundae" class="m-shop"><title>현대오리탕</title><circle cx="956" cy="1229" r="11" class="m-shop-dot"/><text x="956" y="1234" text-anchor="middle" class="m-shop-no">7</text><rect x="968" y="1238" width="76" height="22" rx="11" class="m-shopl-bg"/><text x="1006" y="1254" text-anchor="middle" class="m-shopl-tx">현대오리탕</text></a><a href="street.html#younggwang" class="m-shop"><title>영광오리탕</title><circle cx="1079" cy="1030" r="11" class="m-shop-dot"/><text x="1079" y="1034" text-anchor="middle" class="m-shop-no">8</text><rect x="1041" y="993" width="76" height="22" rx="11" class="m-shopl-bg"/><text x="1079" y="1008" text-anchor="middle" class="m-shopl-tx">영광오리탕</text></a><a href="street.html#bomi" class="m-shop"><title>보미약오리탕</title><circle cx="977" cy="1438" r="11" class="m-shop-dot"/><text x="977" y="1442" text-anchor="middle" class="m-shop-no">9</text><rect x="933" y="1455" width="89" height="22" rx="11" class="m-shopl-bg"/><text x="977" y="1470" text-anchor="middle" class="m-shopl-tx">보미약오리탕</text></a></svg><span class="map-more">지도 크게 보기 ›</span><span class="map-credit">© OpenStreetMap 기여자</span></a>
+      <ul class="card store-list">
+        <li><svg viewBox="0 0 24 30"><path d="M12 0C5.4 0 0 5.4 0 12c0 9 12 18 12 18s12-9 12-18C24 5.4 18.6 0 12 0zm0 17a5 5 0 110-10 5 5 0 010 10z"/></svg><b>영미오리탕</b><span class="desc">오랜 전통의 오리탕</span><a class="btn btn-line btn-sm" href="street.html#youngmi">가게 보기</a></li>
+        <li><svg viewBox="0 0 24 30"><path d="M12 0C5.4 0 0 5.4 0 12c0 9 12 18 12 18s12-9 12-18C24 5.4 18.6 0 12 0zm0 17a5 5 0 110-10 5 5 0 010 10z"/></svg><b>영양오리탕</b><span class="desc">깊고 진한 국물</span><a class="btn btn-line btn-sm" href="street.html#youngyang">가게 보기</a></li>
+        <li><svg viewBox="0 0 24 30"><path d="M12 0C5.4 0 0 5.4 0 12c0 9 12 18 12 18s12-9 12-18C24 5.4 18.6 0 12 0zm0 17a5 5 0 110-10 5 5 0 010 10z"/></svg><b>풍년오리탕</b><span class="desc">푸짐한 한 그릇</span><a class="btn btn-line btn-sm" href="street.html#pungnyeon">가게 보기</a></li>
+        <li><svg viewBox="0 0 24 30"><path d="M12 0C5.4 0 0 5.4 0 12c0 9 12 18 12 18s12-9 12-18C24 5.4 18.6 0 12 0zm0 17a5 5 0 110-10 5 5 0 010 10z"/></svg><b>태화오리탕</b><span class="desc">꾸준한 단골 집</span><a class="btn btn-line btn-sm" href="street.html#taehwa">가게 보기</a></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 한 그릇 고르기 -->
+<section class="sec" id="bundles">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow"><svg viewBox="0 0 24 24"><path d="M3 11h18a9 9 0 01-18 0zm2-3h14v1.5H5zM9 3c1 1 1 2 0 3M12 3c1 1 1 2 0 3M15 3c1 1 1 2 0 3" stroke="currentColor" stroke-width="0"/></svg>Pick Your Bowl</div>
+      <h2>한 그릇 고르기</h2>
+      <p>골목에서 먹고, 자고,<br>집에서도 한 그릇.<br>손님께 맞는 1박 2일을<br>골라 보세요.</p>
+    </div>
+    <div class="sec-body cards3">
+      <a class="card bundle-card" href="bundles.html#first">
+        <span class="who">처음 온 여행객</span>
+        <h3>처음 한 그릇</h3>
+        <p class="omi-say">“첫 한 그릇은 미나리부터 콕 찍어 드셔 보세요”</p>
+        <div class="bc-price"><span>1박 2일 · 2명</span><strong>142,000원</strong><small>1인당 71,000원</small></div>
+        <ul><li>숙소 1박 + 오미 웰컴 키트</li><li>미나리 먼저 한 상 → 푸른길 산책</li><li>더하기: 미나리 먼저 세트 +9,900원</li></ul>
+        <span class="btn btn-fill btn-sm">자세히 보기</span>
+      </a>
+      <a class="card bundle-card" href="bundles.html#hyodo">
+        <span class="who">부모님과 함께 · 부모님께 보내는</span>
+        <h3>효도 한 그릇</h3>
+        <p class="omi-say">“부모님 댁에도 뜨끈한 한 그릇 보내 드리쇼”</p>
+        <div class="bc-price"><span>1박 2일 · 2명 / 3명</span><strong>155,500원~</strong><small>1인당 66,500원~</small></div>
+        <ul><li>숙소 1박 (조식) + 오미 웰컴 키트</li><li>효도 한 상 (입식 자리) → 평상 쉼표</li><li>더하기: 효도 한 그릇 세트 +48,800원~</li></ul>
+        <span class="btn btn-fill btn-sm">자세히 보기</span>
+      </a>
+      <a class="card bundle-card" href="bundles.html#game">
+        <span class="who">야구 경기 날</span>
+        <h3>경기 날 한 그릇</h3>
+        <p class="omi-say">“경기 끝나면 평상에 앉아서 뜨끈한 한 그릇 하고 가랑께!”</p>
+        <div class="bc-price"><span>1박 2일 · 2명</span><strong>125,710원</strong><small>1인당 62,855원</small></div>
+        <ul><li>숙소 1박 + 오미 웰컴 키트</li><li>경기 전 반 마리 → 평상 쉼표</li><li>티켓 보여주면 미나리 한 바구니 더</li></ul>
+        <span class="btn btn-fill btn-sm">자세히 보기</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- 머물 곳 -->
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow"><svg viewBox="0 0 24 24"><path d="M2 5h2v8h8V8h7a3 3 0 013 3v8h-2v-3H4v3H2V5zm5 2.5A2.5 2.5 0 117 12.5 2.5 2.5 0 017 7.5z"/></svg>Stay</div>
+      <h2>머물 곳</h2>
+      <p>오리탕 거리와 가까운<br>숙소를 소개해요.</p>
+    </div>
+    <div class="sec-body cards3">
+      <div class="card place">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 19V6M3 14h18v5M21 14v-2a3 3 0 00-3-3h-7v5"/><circle cx="7" cy="10.5" r="1.8"/></svg></div>
+        <div class="place-body"><h3>광주역 20헤르츠</h3><p>오리탕 거리까지 걸어서 약 3분</p><div class="btn-wrap"><a class="btn btn-fill" href="stay.html">숙소 보기</a></div></div>
+      </div>
+      <div class="card place">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 19V6M3 14h18v5M21 14v-2a3 3 0 00-3-3h-7v5"/><circle cx="7" cy="10.5" r="1.8"/></svg></div>
+        <div class="place-body"><h3>에이치에비뉴 호텔 신안점</h3><p>오리탕 거리까지 걸어서 약 6분</p><div class="btn-wrap"><a class="btn btn-fill" href="stay.html">숙소 보기</a></div></div>
+      </div>
+      <div class="card place">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 19V6M3 14h18v5M21 14v-2a3 3 0 00-3-3h-7v5"/><circle cx="7" cy="10.5" r="1.8"/></svg></div>
+        <div class="place-body"><h3>호텔여기어때 광주역점</h3><p>오리탕 거리까지 걸어서 약 7분</p><div class="btn-wrap"><a class="btn btn-fill" href="stay.html">숙소 보기</a></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 근처 휴식처 -->
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow"><svg viewBox="0 0 24 24"><path d="M12 2a6 6 0 00-5.6 3.9A4.5 4.5 0 004 14.5 4.5 4.5 0 008.5 19H11v3h2v-3h2.5a4.5 4.5 0 002.4-8.3A6 6 0 0012 2z"/></svg>Rest Nearby</div>
+      <h2>근처 휴식처</h2>
+      <p>오리탕 한 그릇 후,<br>가볍게 쉬어가기 좋은 곳들이에요.</p>
+      <a class="btn btn-line btn-sm" href="rest.html#cafe">근처 카페 7곳 보기</a>
+    </div>
+    <div class="sec-body cards3">
+      <div class="card place">
+        <div class="ico"><svg viewBox="0 0 24 30" fill="currentColor"><path d="M12 0C5.4 0 0 5.4 0 12c0 9 12 18 12 18s12-9 12-18C24 5.4 18.6 0 12 0zm0 17a5 5 0 110-10 5 5 0 010 10z"/></svg></div>
+        <div class="place-body"><h3>양림역사문화마을</h3><p>산책하며 즐기는 역사 골목</p><div class="btn-wrap"><a class="btn btn-fill" href="rest.html#yangnim">더 알아보기</a></div></div>
+      </div>
+      <div class="card place">
+        <div class="ico"><svg viewBox="0 0 24 30" fill="currentColor"><path d="M12 0C5.4 0 0 5.4 0 12c0 9 12 18 12 18s12-9 12-18C24 5.4 18.6 0 12 0zm0 17a5 5 0 110-10 5 5 0 010 10z"/></svg></div>
+        <div class="place-body"><h3>광주공원</h3><p>도심 속 푸른 쉼터</p><div class="btn-wrap"><a class="btn btn-fill" href="rest.html#park">더 알아보기</a></div></div>
+      </div>
+      <div class="card place">
+        <div class="ico"><svg viewBox="0 0 24 30" fill="currentColor"><path d="M12 0C5.4 0 0 5.4 0 12c0 9 12 18 12 18s12-9 12-18C24 5.4 18.6 0 12 0zm0 17a5 5 0 110-10 5 5 0 010 10z"/></svg></div>
+        <div class="place-body"><h3>푸른길공원</h3><p>가볍게 걷기 좋은 산책로</p><div class="btn-wrap"><a class="btn btn-fill" href="trail.html">더 알아보기</a></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 집에서 한 그릇 -->
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow"><svg viewBox="0 0 24 24"><path d="M12 3l10 9h-3v9h-5v-6h-4v6H5v-9H2l10-9z"/></svg>At Home</div>
+      <h2>집에서 한 그릇</h2>
+      <p>집에서도 오리탕의<br>든든함을 즐겨보세요.</p>
+    </div>
+    <div class="sec-body cards4">
+      <div class="card prod">
+        <img src="images/home-taehwa.png" alt="태화오리탕 택배">
+        <h3>태화오리탕 택배</h3>
+        <p class="price">반 마리 <b>36,900원</b> · 한 마리 <b>59,900원</b></p>
+        <div class="btn-wrap"><a class="btn btn-fill btn-sm" href="https://smartstore.naver.com/taehwaori" target="_blank" rel="noopener">판매처 페이지 열기</a></div>
+      </div>
+      <div class="card prod">
+        <img src="images/home-mealkit.png" alt="전라도미가 오리탕 밀키트">
+        <h3>전라도미가 오리탕 밀키트</h3>
+        <p class="price">4팩 <b>48,900원</b></p>
+        <div class="btn-wrap"><a class="btn btn-fill btn-sm" href="https://www.coupang.com/vp/products/9719226076" target="_blank" rel="noopener">판매처 페이지 열기</a></div>
+      </div>
+      <div class="card prod">
+        <img src="images/home-minari.png" alt="산지한입 돌미나리">
+        <h3>산지한입 돌미나리</h3>
+        <p class="price">1단 <b>20,800원</b></p>
+        <div class="btn-wrap"><a class="btn btn-fill btn-sm" href="https://www.11st.co.kr/products/9764738865" target="_blank" rel="noopener">판매처 페이지 열기</a></div>
+      </div>
+      <div class="card prod">
+        <img src="images/home-perilla.png" alt="곡물제작소 들깨가루">
+        <h3>곡물제작소 들깨가루</h3>
+        <p class="price">250g <b>15,900원</b></p>
+        <div class="btn-wrap"><a class="btn btn-fill btn-sm" href="https://www.jnmall.kr/product/15637-5439" target="_blank" rel="noopener">판매처 페이지 열기</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 오미 굿즈 -->
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow"><svg viewBox="0 0 24 24"><path d="M20 7h-2.2A3 3 0 0012 4.2 3 3 0 006.2 7H4a1 1 0 00-1 1v3h8V8h2v3h8V8a1 1 0 00-1-1zM8 7a1 1 0 110-2c.9 0 1.7.9 2.2 2H8zm6 0h-.2c.5-1.1 1.3-2 2.2-2a1 1 0 010 2h-2zM4 13h7v8H5a1 1 0 01-1-1v-7zm9 8v-8h7v7a1 1 0 01-1 1h-6z"/></svg>Omi Goods</div>
+      <h2>오미 굿즈</h2>
+      <p>오리탕 거리의<br>귀여운 친구,<br>오미와 함께해요.</p>
+    </div>
+    <div class="sec-body cards6">
+      <a class="card good" href="goods.html"><img src="images/goods-keyring.png" alt=""><h3>오미 키링</h3><p class="price">7,000원</p></a>
+      <a class="card good" href="goods.html"><img src="images/goods-spoonrest.png" alt=""><h3>오미 수저받침</h3><p class="price">8,000원</p></a>
+      <a class="card good" href="goods.html"><img src="images/goods-sticker.png" alt=""><h3>오미네 식구 스티커팩</h3><p class="price">3,000원</p></a>
+      <a class="card good" href="goods.html"><img src="images/goods-ecobag.png" alt=""><h3>오미 에코백</h3><p class="price">15,000원</p></a>
+      <a class="card good" href="goods.html"><img src="images/goods-apron.png" alt=""><h3>오미 앞치마</h3><p class="price">20,000원</p></a>
+      <a class="card good" href="goods.html"><img src="images/goods-tumbler.png" alt=""><h3>푸른길 텀블러</h3><p class="price">25,000원</p></a>
+    </div>
+  </div>
+</section>
+
+<!-- 경기 날 한 그릇 -->
+<section class="promo-sec">
+  <div class="wrap">
+    <div class="promo">
+      <span class="label">경기 날 한 그릇</span>
+      <h2>야구 경기 티켓 보여주면<br>미나리 한 바구니 더!</h2>
+      <ul>
+        <li><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h2M11 14h2M15 14h2M7 17h2M11 17h2"/></svg>경기 당일 ~ 다음 날</li>
+        <li><svg viewBox="0 0 24 24"><path d="M3 9l3-3 2 2 6-6 7 7-6 6 2 2-3 3-2-2-2 2-7-7 2-2z"/></svg>종이 티켓 · 모바일 티켓 모두 가능</li>
+      </ul>
+      <img src="images/baseball-basket.png" alt="야구공과 미나리 바구니">
+    </div>
+  </div>
+</section>
+
+<!-- 푸른길 산책길 -->
+<section class="trail" id="trail">
+  <div class="wrap">
+    <div class="trail-top">
+      <div>
+        <div class="eyebrow">Pureungil Trail</div>
+        <h2>푸른길 산책길</h2>
+        <p>한 그릇 먹고 가볍게, 기찻길이 숲길이 된 푸른길을 따라.</p>
+      </div>
+      <a class="btn btn-lg" href="trail.html">코스 자세히 보기</a>
+    </div>
+    <div class="trail-grid">
+      <div class="trail-map">
+        <span class="chip">가벼운 소화 산책</span>
+        <svg viewBox="0 0 560 240" preserveAspectRatio="none">
+          <path d="M170 140 Q 260 70 380 92" stroke="#fff" stroke-width="3" stroke-dasharray="6 6" fill="none"/>
+          <path d="M380 108 Q 270 160 176 154" stroke="#fff" stroke-width="3" stroke-dasharray="2 6" fill="none" opacity=".7"/>
+          <path d="M380 92 Q 430 110 470 160" stroke="#fff" stroke-width="2" stroke-dasharray="1 7" fill="none" opacity=".45"/>
+          <circle cx="170" cy="146" r="8" fill="#f0a24a" stroke="#fff" stroke-width="3"/>
+          <circle cx="380" cy="100" r="9" fill="#fff"/>
+          <rect x="60" y="131" width="96" height="30" rx="15" fill="#fff"/>
+          <text x="108" y="151" text-anchor="middle" font-size="14" font-weight="800" fill="#2a2a22">오리탕 거리</text>
+          <text x="380" y="76" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">푸른길 계림동 (반환점)</text>
+          <text x="236" y="104" text-anchor="middle" font-size="12" fill="#fff">가는 길 1.4km · 22분</text>
+          <text x="282" y="172" text-anchor="middle" font-size="12" fill="#fff">돌아오는 길 1.4km · 21분</text>
+          <text x="470" y="182" text-anchor="middle" font-size="11" fill="#fff" opacity=".75">더 걷고 싶으면 → 분수공원</text>
+        </svg>
+        <div class="legend"><span>가는 길</span><span class="dot">돌아오는 길</span></div>
+      </div>
+      <div class="trail-info">
+        <div class="trail-dist">
+          <strong>편도 약 22분</strong> <span>· 1.4km</span>
+          <p>오리탕 거리 → 푸른길 계림동 · 왕복이면 약 43분 (2.8km)</p>
+        </div>
+        <div class="trail-pick">
+          <h3>추천 코스</h3>
+          <p>한 그릇 먹고 푸른길 계림동까지 천천히 걸어요.<br>옛 기찻길이 숲길이 된 푸른길을 보고 골목으로 돌아와요.</p>
+          <small>더 걷고 싶으면: 푸른길 숲길을 따라 푸른길분수공원까지 28분 더 (1.7km) · 푸른길 전체는 약 8.08km예요</small>
+        </div>
+      </div>
+    </div>
+    <p class="trail-src">거리 · 시간: 네이버 지도 도보 길찾기 추천 경로 (가는 길 · 분수공원 2026-11-20, 돌아오는 길 2026-11-23 확인). 걷는 속도에 따라 달라요.</p>
   </div>
 </section>
 
@@ -156,5 +826,389 @@ body { min-width: 0; }
   </div>
 </footer>
 
+<script>
+/* =========================================================
+   오미 봇 — 버튼 고르기 + 단어 알아듣기
+   - 말투 규칙: 팀 brand/brand-skill.md, brand/persona.md
+   - 사실 정보: 안시현/design/my-sample-walk_times.csv, my-products.md (2026-11-20 확인)
+   - 답을 고치고 싶으면 아래 ANSWERS만 고치면 돼요
+   ========================================================= */
+
+/* ---------- 1. 손님 유형 (말투) ----------
+   1 = 쉬운 존댓말 (처음 온 손님 · 기본)
+   2 = 응원 말투 (야구 경기 날)
+   3 = 사투리 정겨운 말투 (가족 · 부모님)                     */
+const WHO = [
+  { tone: 1, label: "처음 왔어요" },
+  { tone: 3, label: "부모님이랑 왔어요" },
+  { tone: 2, label: "야구 보러 왔어요" },
+];
+
+/* ---------- 2. 주제별 답 ----------
+   keys : 손님 글에 이 단어가 있으면 이 답을 골라요 (많이 맞을수록 우선)
+   text : 말투별 답. 1번만 있으면 모든 손님에게 1번 답을 써요
+   link : 답 아래에 붙는 이동 버튼                                  */
+const ANSWERS = {
+  bundle: {
+    chip: "나에게 맞는 한 그릇",
+    keys: ["묶음", "세트", "상품", "뭐 사", "살 거", "고르", "패키지", "한 그릇 추천", "선물", "1박 2일", "1박2일", "여행 상품"],
+    text: {
+      1: "오미~ 처음 오셨으면 '처음 한 그릇 1박 2일'을 추천해요.\n골목 옆 숙소에서 자고, 미나리 먼저 한 상을 먹어요.\n다 먹고 푸른길까지 가볍게 걸어요.\n미나리 먼저 세트는 원하면 더할 수 있어요 🦆",
+      2: "오미~ 경기 날엔 '경기 날 한 그릇 1박 2일'!\n골목에서 걸어서 3분 숙소에서 자요!\n경기 전엔 반 마리로 든든하게 가요!\n경기 끝나면 평상에서 한 그릇 하고 가자! 🦆",
+      3: "오미~ 부모님이랑 오셨으믄 '효도 한 그릇 1박 2일'이 딱이구만요.\n조식 나오는 숙소에서 하룻밤 쉬어 가쇼.\n입식 자리 효도 한 상에서 첫 국자는 부모님 그릇에 떠 드리쇼 🦆",
+    },
+    link: {
+      1: { label: "처음 한 그릇 보기", href: "bundles.html#first" },
+      2: { label: "경기 날 한 그릇 보기", href: "bundles.html#game" },
+      3: { label: "효도 한 그릇 보기", href: "bundles.html#hyodo" },
+    },
+  },
+  hyodo: {
+    keys: ["효도", "부모님께", "부모님 선물", "손편지", "입식", "어르신"],
+    text: {
+      1: "오미~ '효도 한 그릇'은 부모님과 함께 오는 가족을 위한 한 그릇이에요.\n골목에선 신발 안 벗는 입식 자리 효도 한 상이 있어요.\n부모님 댁엔 택배와 손편지 카드가 든 효도 세트를 보낼 수 있어요 🦆",
+      3: "오미~ 부모님 댁에도 뜨끈한 한 그릇 보내 드리쇼.\n택배랑 미나리 세트랑 손편지 카드가 든 효도 세트가 있구만요.\n골목에선 입식 자리 효도 한 상으로 편히 드시고 가쇼 🦆",
+    },
+    link: { label: "효도 한 그릇 보기", href: "bundles.html#hyodo" },
+  },
+  firstbowl: {
+    keys: ["처음 한 그릇", "미나리 먼저", "미나리 세트"],
+    text: {
+      1: "오미~ '처음 한 그릇'은 광주식으로 처음 먹어 보는 분께 딱이에요.\n미나리 먼저 세트엔 미나리, 들깨 초장, 먹는 법 카드가 들어 있어요.\n골목에선 미나리 먼저 한 상으로 첫 콕을 보여 드려요 🦆",
+    },
+    link: { label: "처음 한 그릇 보기", href: "bundles.html#first" },
+  },
+  donate: {
+    keys: ["적립", "기부", "쿠폰", "할인"],
+    text: {
+      1: "오미~ 기획전으로 팔린 한 그릇을 모아서 100그릇마다 동네 어르신께 한 그릇을 드려요.\n세트를 사면 굿즈와 미나리 세트를 싸게 사는 쿠폰도 드려요 🦆",
+    },
+    link: { label: "자세히 보기", href: "bundles.html" },
+  },
+  eat: {
+    chip: "먹는 법",
+    keys: ["먹는", "먹어", "먹나", "먹는 법", "먹법", "초장", "들깨", "찍어"],
+    text: {
+      1: "오미~ 처음이어도 괜찮아요! 광주식 한 그릇은 이렇게 먹어요.\n① 미나리를 국물에 살짝 데쳐요\n② 들깨가루 섞은 초장에 찍어요\n③ 고기랑 같이 콕!\n천천히 드셔도 괜찮아요 🦆",
+      2: "오미~ 먹는 법은 딱 세 개!\n① 미나리 살짝 데치고\n② 들깨 초장에 찍고\n③ 고기랑 같이 콕!\n든든하게 한 그릇 하고 응원 가자!",
+      3: "오미~ 미나리부터 건져서 들깨 초장에 콕 찍어 드셔 보쇼잉.\n① 미나리를 국물에 살짝 데치고\n② 들깨 초장에 찍고\n③ 고기랑 같이 드시면 된당께요.\n천천히 따숩게 한 그릇 하고 가쇼 🦆",
+    },
+  },
+  howmany: {
+    chip: "몇 마리 시킬까요?",
+    keys: ["마리", "몇 개", "몇개", "얼마나 시", "인원", "주문", "얼마나 먹", "둘이", "넷이", "셋이", "명이", "명 ", "사람이"],
+    text: {
+      1: "오미~ 둘이면 반 마리, 넷이면 한 마리가 알맞아요.\n세 분이면 가게에 한번 여쭤보세요.\n식구 챙기듯 따숩게 한 그릇 해요 🦆",
+      2: "오미~ 경기 전엔 반 마리로 든든하게 가요!\n넷이면 한 마리!\n이겨도 져도 한 그릇!",
+      3: "오미~ 둘이면 반 마리, 너이면 한 마리면 넉넉허당께요.\n세 분이면 가게에 한번 여쭤보쇼.\n식구 챙기듯 따숩게 한 그릇 하고 가쇼 🦆",
+    },
+  },
+  wait: {
+    chip: "덜 기다리려면?",
+    keys: ["기다", "웨이팅", "줄", "대기", "붐비", "사람 많", "자리"],
+    text: {
+      1: "오미~ 밥때를 살짝 피해 보세요.\n한 집이 붐비면 옆집도 오리탕 골목이에요.\n가게마다 강점이 달라서 옆집 한 그릇도 좋아요 🦆",
+      2: "오미~ 경기 날엔 밥때 살짝 피하자!\n한 집이 붐비면 옆집도 오리탕 골목이에요!",
+      3: "오미~ 밥때 살짝 피해서 오시면 좋구만요.\n한 집이 붐비믄 옆집도 오리탕 골목이에요.\n천천히 한 그릇 하고 가쇼잉.",
+    },
+  },
+  store: {
+    chip: "가게 보기",
+    keys: ["가게", "식당", "어디서 먹", "추천", "맛집", "지도", "위치", "집 알려", "골목", "배고", "배가 고", "뭐 먹"],
+    text: {
+      1: "오미~ 오리탕 거리에는 오리탕집이 모여 있어요.\n오리탕집 9곳을 지도에 모아 뒀어요.\n가게마다 강점이 달라요.\n한 그릇 하고 싶은 곳을 골라 보세요 🦆",
+    },
+    link: { label: "오리탕 거리 지도 보기", href: "street.html" },
+  },
+  stay: {
+    chip: "근처 숙소",
+    keys: ["숙소", "잠", "자고", "잘 곳", "호텔", "모텔", "1박", "묵", "하룻밤", "숙박"],
+    text: {
+      1: "오미~ 한 그릇 먹은 날은 골목 옆에서 푹 쉬어 가세요.\n광주역 20헤르츠는 걸어서 약 3분이에요.\n에이치에비뉴 호텔 신안점은 약 6분이에요.\n호텔여기어때 광주역점은 약 7분이에요.\n숙소 6곳을 모두 모아 뒀어요.",
+      2: "오미~ 경기 끝나고 푹 쉬어 가요!\n광주역 20헤르츠는 걸어서 약 3분이에요.\n경기 뒤 1박용 객실도 있어요!",
+      3: "오미~ 부모님 모시고 오셨으믄 하룻밤 쉬어 가쇼.\n호텔여기어때 광주역점은 걸어서 약 7분이에요.\n트윈 · 패밀리 객실이랑 한식 조식이 있구만요.",
+    },
+    link: { label: "숙소 보기", href: "stay.html" },
+  },
+  walk: {
+    chip: "산책 코스",
+    keys: ["산책", "걷", "걸어", "푸른길", "소화", "배불", "운동"],
+    text: {
+      1: "오미~ 다 먹고 가볍게 걸어 볼까요?\n① 골목에서 푸른길 계림동까지 약 22분이에요\n② 숲길을 보고 골목으로 돌아오면 약 21분이에요\n왕복 약 43분, 천천히 걸어도 괜찮아요 🦆",
+      3: "오미~ 다 드셨으믄 소화도 시킬 겸 살살 걸어 보쇼.\n푸른길 계림동까지 약 22분이에요.\n힘드시면 카페에서 쉬어 가셔도 된당께요 🦆",
+    },
+    link: { label: "푸른길 코스 보기", href: "trail.html" },
+  },
+  cafe: {
+    chip: "근처 카페",
+    keys: ["카페", "커피", "아메리카노", "디저트", "차 한잔", "음료", "라떼"],
+    text: {
+      1: "오미~ 한 그릇 먹고 커피 한 잔 어때요?\n오리무중은 걸어서 1분이에요.\n싸게 마시려면 컴포즈커피가 7분 거리예요.\n카페 7곳을 모아 뒀어요 🦆",
+      2: "오미~ 경기 전에 커피 한 잔!\n메가커피가 걸어서 2분이에요!\n카페 7곳을 모아 뒀어요!",
+      3: "오미~ 다 드셨으믄 따숩게 차 한잔 하고 가쇼.\n오리무중은 걸어서 1분이에요.\n카페 7곳을 모아 뒀구만요 🦆",
+    },
+    link: { label: "근처 카페 보기", href: "rest.html#cafe" },
+  },
+  rest: {
+    chip: "쉬어 갈 곳",
+    keys: ["쉬", "휴식", "공원", "양림", "구경", "볼거리", "관광", "놀"],
+    text: {
+      1: "오미~ 한 그릇 하고 쉬어 가기 좋은 곳이에요.\n양림역사문화마을은 산책하며 즐기는 역사 골목이에요.\n광주공원은 도심 속 푸른 쉼터예요.\n푸른길공원은 가볍게 걷기 좋은 산책로예요.",
+    },
+    link: { label: "근처 휴식처 보기", href: "rest.html" },
+  },
+  baseball: {
+    chip: "야구 경기 날",
+    keys: ["야구", "경기", "티켓", "응원", "직관", "구장"],
+    text: {
+      1: "오미~ 경기 날엔 야구 티켓을 보여주시면 미나리 한 바구니 더!\n경기 당일부터 다음 날까지 돼요.\n종이 티켓, 모바일 티켓 모두 돼요 🦆",
+      2: "오미~ 티켓 보여주면 미나리 한 바구니 더!\n경기 당일부터 다음 날까지!\n종이 티켓도 모바일 티켓도 돼요!\n이기면 축하 한 그릇, 지면 위로 한 그릇! 🦆",
+    },
+    link: { label: "경기 날 한 그릇 보기", href: "bundles.html#game" },
+  },
+  home: {
+    chip: "집에서 먹기",
+    keys: ["택배", "밀키트", "집에서", "배송", "주문해서", "온라인", "사 가", "사가"],
+    text: {
+      1: "오미~ 집에서도 한 그릇 할 수 있어요.\n오리탕 택배랑 밀키트를 모아 뒀어요.\n돌미나리랑 들깨가루도 있어요.\n판매처 페이지에서 확인해 보세요 🦆",
+    },
+    link: { label: "집에서 한 그릇 보기", href: "home-bowl.html" },
+  },
+  takeout: {
+    keys: ["포장", "싸 가", "싸가", "남으면", "남은"],
+    text: {
+      1: "오미~ 남은 오리탕 포장은 가게마다 달라요.\n가게에 한번 여쭤보세요.\n집에서 먹고 싶으면 택배랑 밀키트도 있어요 🦆",
+    },
+    link: { label: "집에서 한 그릇 보기", href: "home-bowl.html" },
+  },
+  goods: {
+    chip: "오미 굿즈",
+    keys: ["굿즈", "키링", "기념품", "선물", "앞치마", "에코백", "텀블러", "스티커", "수저"],
+    text: {
+      1: "오미~ 오미 키링, 수저받침, 앞치마 같은 굿즈가 있어요.\n여행 기념으로 한 그릇 추억을 챙겨 가요 🦆\n(굿즈는 기획전용 가상 상품이에요)",
+    },
+    link: { label: "오미 굿즈 보기", href: "goods.html" },
+  },
+  price: {
+    keys: ["가격", "얼마", "비싸", "싸요", "가성비", "만원", "돈"],
+    text: {
+      1: "오미~ 오리탕 가격은 가게마다 달라요.\n가게에서 직접 확인해 주세요.\n택배 · 밀키트 가격은 '집에서 한 그릇'에 적어 뒀어요.",
+    },
+    link: { label: "집에서 한 그릇 보기", href: "home-bowl.html" },
+  },
+  hours: {
+    keys: ["영업", "몇 시", "몇시", "문 열", "닫", "휴무", "쉬는 날", "예약", "주차", "오픈"],
+    text: {
+      1: "오미~ 영업시간이랑 쉬는 날은 가게마다 달라요.\n가게 공식 안내를 꼭 확인해 주세요.\n지도에서 가게를 누르면 네이버 지도로 이어져요.",
+    },
+    link: { label: "오리탕 거리 지도 보기", href: "street.html" },
+  },
+  health: {
+    keys: ["몸에 좋", "효능", "건강", "보약", "기운", "면역", "다이어트", "칼로리"],
+    text: {
+      1: "오미~ 오미는 효능은 말하지 않아요.\n대신 뜨끈하고 든든한 한 그릇이라고 말할게요 🦆",
+    },
+  },
+  minari: {
+    keys: ["미나리 더", "리필", "추가", "더 주"],
+    text: {
+      1: "오미~ 미나리를 더 주는지는 가게마다 달라요.\n가게에 한번 여쭤보세요.\n야구 경기 날엔 티켓을 보여주면 미나리 한 바구니 더 드려요 🦆",
+    },
+  },
+  story: {
+    keys: ["역사", "유래", "언제부터", "왜 오리", "이야기", "옛날", "생겼"],
+    text: {
+      1: "오미~ 여기는 오래된 오리탕 골목이에요.\n오리 누린내를 잡으려고 들깨와 미나리를 넣기 시작했다고 전해져요.\n그래서 광주식 한 그릇엔 미나리가 듬뿍이에요 🦆",
+    },
+  },
+  omi: {
+    keys: ["오미", "누구", "이름", "너는", "넌", "캐릭터"],
+    text: {
+      1: "오미~ 저는 오리 + 미나리 캐릭터 오미예요.\n오리탕 거리에서 한 그릇 안내를 맡고 있어요 🦆\n(오미는 기획전 팀이 만든 캐릭터예요)",
+    },
+  },
+  hello: {
+    keys: ["안녕", "하이", "hello", "hi", "반가", "처음 뵙"],
+    text: {
+      1: "오미~ 반가워요!\n궁금한 걸 적어 주시거나 아래 버튼을 눌러 주세요.",
+    },
+  },
+  thanks: {
+    keys: ["고마", "감사", "땡큐", "thank", "좋아요", "알겠"],
+    text: {
+      1: "오미~ 천천히 한 그릇 하고 가요 🦆",
+      2: "오미~ 든든하게 한 그릇 하고 응원 가자! 🦆",
+      3: "오미~ 따숩게 한 그릇 하고 가쇼잉 🦆",
+    },
+  },
+};
+
+const GREET = {
+  0: "오미~ 어서 오세요! 오리탕 거리 안내를 맡은 오미예요.\n누구랑 오셨어요? 손님께 맞게 알려 드릴게요.",
+  1: "오미~ 광주 오리탕은 처음이세요?\n괜찮아요, 한 그릇 먹는 법부터 천천히 알려 드릴게요.",
+  2: "오미~ 오늘 경기 날이에요?\n응원 가기 전엔 반 마리로 든든하게, 이겨도 져도 한 그릇!",
+  3: "오미~ 부모님 모시고 오셨구만요!\n날도 쌀쌀한디 따숩게 한 그릇 하고 가쇼잉.",
+};
+const FALLBACK = "오미~ 그건 오미가 아직 잘 몰라요.\n아래에서 골라 주시면 알려 드릴게요.";
+const MAIN_CHIPS = ["bundle", "eat", "howmany", "wait", "store", "stay", "walk", "cafe", "baseball", "home", "goods"];
+
+/* =========================================================
+   여기부터는 화면을 만드는 코드예요
+   ========================================================= */
+(function () {
+  // 스타일 불러오기
+
+  let tone = 0; // 0 = 아직 모름 → 처음엔 말투 1로 답해요
+  try { tone = Number(sessionStorage.getItem("omiTone")) || 0; } catch (e) {}
+
+  // 화면 뼈대
+  const root = document.createElement("div");
+  root.className = "omi-bot";
+  root.innerHTML = `
+    <div class="omi-hint" id="omiHint">오미에게 물어보세요!</div>
+    <button class="omi-fab" id="omiFab" aria-label="오미 봇 열기">
+      <img src="images/omi-avatar.png" alt="">
+    </button>
+    <section class="omi-panel" id="omiPanel" hidden aria-label="오미 봇">
+      <header class="omi-head">
+        <img src="images/omi-avatar.png" alt="">
+        <div><b>오미 봇</b><span>오리탕 거리 안내</span></div>
+        <button class="omi-reset" id="omiReset" title="처음부터">처음으로</button>
+        <button class="omi-close" id="omiClose" aria-label="닫기">×</button>
+      </header>
+      <div class="omi-log" id="omiLog"></div>
+      <div class="omi-chips" id="omiChips"></div>
+      <form class="omi-input" id="omiForm">
+        <input id="omiText" type="text" placeholder="궁금한 걸 적어 주세요 (예: 둘이면 몇 마리?)" autocomplete="off">
+        <button type="submit">보내기</button>
+      </form>
+    </section>`;
+  document.body.appendChild(root);
+
+  const $ = (id) => root.querySelector("#" + id);
+  const panel = $("omiPanel"), log = $("omiLog"), chips = $("omiChips");
+
+  // 말풍선 하나 추가
+  function say(who, text, link) {
+    const row = document.createElement("div");
+    row.className = "omi-msg " + who;
+    if (who === "bot") row.innerHTML = '<img src="images/omi-avatar.png" alt="">';
+    const bubble = document.createElement("div");
+    bubble.className = "omi-bubble";
+    bubble.textContent = text;
+    if (link) {
+      const a = document.createElement("a");
+      a.className = "omi-link";
+      a.href = link.href;
+      a.textContent = link.label + " ›";
+      bubble.appendChild(a);
+    }
+    row.appendChild(bubble);
+    log.appendChild(row);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  // 오미가 "입력 중…" 보여주고 답하기
+  function botSay(text, link) {
+    const typing = document.createElement("div");
+    typing.className = "omi-msg bot";
+    typing.innerHTML = '<img src="images/omi-avatar.png" alt=""><div class="omi-bubble omi-typing"><i></i><i></i><i></i></div>';
+    log.appendChild(typing);
+    log.scrollTop = log.scrollHeight;
+    setTimeout(() => { typing.remove(); say("bot", text, link); }, 450);
+  }
+
+  // 아래 버튼들
+  function showChips(keys) {
+    chips.innerHTML = "";
+    if (!tone) {
+      WHO.forEach((w) => addChip(w.label, () => pickWho(w)));
+      return;
+    }
+    keys.forEach((k) => addChip(ANSWERS[k].chip, () => { say("user", ANSWERS[k].chip); answer(k); }));
+  }
+  function addChip(label, onClick) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = label;
+    b.onclick = onClick;
+    chips.appendChild(b);
+  }
+
+  function pickWho(w) {
+    say("user", w.label);
+    tone = w.tone;
+    try { sessionStorage.setItem("omiTone", tone); } catch (e) {}
+    botSay(GREET[tone]);
+    showChips(MAIN_CHIPS);
+  }
+
+  // 주제 하나에 답하기 (손님 말투에 맞는 답이 없으면 1번 말투)
+  function answer(key) {
+    const a = ANSWERS[key];
+    // 링크도 말투(손님 유형)별로 다르게 줄 수 있어요
+    const link = a.link && (a.link.href ? a.link : (a.link[tone] || a.link[1]));
+    botSay(a.text[tone] || a.text[1], link);
+    showChips(MAIN_CHIPS);
+  }
+
+  // 손님이 쓴 글에서 주제 찾기: 맞는 단어가 가장 많은 주제
+  function findTopic(msg) {
+    const t = msg.toLowerCase();
+    let best = null, bestScore = 0;
+    for (const key in ANSWERS) {
+      const score = ANSWERS[key].keys.filter((k) => t.includes(k)).reduce((sum, k) => sum + k.length, 0);
+      if (score > bestScore) { best = key; bestScore = score; }
+    }
+    // 손님 유형도 글에서 알아듣기
+    if (!tone) {
+      if (/야구|경기|응원/.test(t)) tone = 2;
+      else if (/부모|엄마|아빠|어머|아버|가족|할머|할아/.test(t)) tone = 3;
+      else if (/처음|여행/.test(t)) tone = 1;
+      if (tone) try { sessionStorage.setItem("omiTone", tone); } catch (e) {}
+    }
+    return best;
+  }
+
+  $("omiForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const input = $("omiText");
+    const msg = input.value.trim();
+    if (!msg) return;
+    input.value = "";
+    say("user", msg);
+    const before = tone;
+    const key = findTopic(msg);
+    if (key) answer(key);
+    else if (tone && tone !== before) { botSay(GREET[tone]); showChips(MAIN_CHIPS); } // "부모님이랑 왔어요"처럼 손님 유형만 말한 경우
+    else { botSay(FALLBACK); if (!tone) tone = 1; showChips(MAIN_CHIPS); }
+  });
+
+  function start() {
+    log.innerHTML = "";
+    botSay(GREET[tone] || GREET[0]);
+    showChips(MAIN_CHIPS);
+  }
+
+  function open() {
+    panel.hidden = false;
+    root.classList.add("open");
+    $("omiHint").hidden = true;
+    if (!log.children.length) start();
+    setTimeout(() => $("omiText").focus(), 50);
+  }
+  function close() { panel.hidden = true; root.classList.remove("open"); }
+
+  $("omiFab").onclick = () => (panel.hidden ? open() : close());
+  $("omiClose").onclick = close;
+  $("omiReset").onclick = () => {
+    tone = 0;
+    try { sessionStorage.removeItem("omiTone"); } catch (e) {}
+    start();
+  };
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !panel.hidden) close(); });
+})();
+
+</script>
 </body>
 </html>
