@@ -9,6 +9,9 @@
   디자인: 박준영/pitch/index.html 템플릿
   내용 · 이미지: 안시현 · 양완수 · 박준영 · 김여민 각자 pitch/index.html (팀 저장소 starlike2you/AXC_team6 main 0e208e5)
   굿즈 사진만 팀 홈페이지/images/ 에서 가져옴
+  2026-12-04 수정: 양완수/pitch/index.html (372fba2) 바탕 + 박준영 요청 7가지
+  (SOM 방법 문장 삭제 · 2장 네이버 지도 문장 · 3장 4번 빼고 '붐비는 시간' 추가 · 4장 제목 '예시' ·
+   6장 오미 챗봇 안내 · 7장 '30여 곳 → 10여 곳' 추가 · 9장 수입원 3개 같은 모양)
 -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
 <style>
@@ -100,6 +103,26 @@
   .phonefig .crop { border-radius:26px; box-shadow:0 14px 32px rgba(0,0,0,.16); }
   .phonefig figcaption { font-size:19px; font-weight:800; color:var(--green); background:var(--leaf); padding:5px 16px; border-radius:99px; white-space:nowrap; }
 
+  .site1.three { grid-template-columns:1fr 360px auto; gap:30px; }
+  .site1.three .flow3 li { font-size:18px; padding:14px 16px; gap:14px; }
+  .site1.three .flow3 li b { font-size:23px; }
+  .busy { background:var(--cream); border-radius:22px; padding:18px 20px; display:flex; flex-direction:column; }
+  .busy .bh { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .busy .bh b { font-size:19px; color:var(--green); }
+  .busy .soon { font-size:13px; font-weight:800; color:var(--beak); background:var(--peach); border:2px solid var(--beak); padding:2px 10px; border-radius:99px; white-space:nowrap; }
+  .busy .bt { margin-top:10px; font-size:18px; font-weight:800; }
+  .busy .bt small { font-size:13px; font-weight:600; color:var(--sub); }
+  .busy .bars { margin-top:10px; height:150px; display:grid; grid-template-columns:repeat(10,1fr); gap:6px; align-items:end; border-bottom:2px solid var(--line); }
+  .busy .bars div { height:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; font-size:12px; color:var(--sub); position:relative; }
+  .busy .bars i { display:block; width:100%; background:#a8c98f; border-radius:5px 5px 0 0; margin-bottom:4px; }
+  .busy .bars i.hot, .busy .lg i.hot { background:#d4873a; }
+  .busy .bars .now::before { content:"지금"; position:absolute; top:42%; font-size:12px; font-weight:800; color:var(--green); }
+  .busy .lg { margin-top:8px; display:flex; gap:14px; font-size:13px; color:var(--sub); }
+  .busy .lg i { display:inline-block; width:11px; height:11px; border-radius:3px; background:#a8c98f; margin-right:5px; vertical-align:-1px; }
+  .busy .bp { margin-top:12px; font-size:18px; line-height:1.45; font-weight:700; background:var(--leaf); border-left:5px solid var(--green); border-radius:10px; padding:10px 14px; }
+  .busy .bp b { color:var(--green); }
+  .busy .bn { margin-top:8px; font-size:12px; color:var(--beak); font-weight:700; }
+
   /* 5 사이트 시안 ② */
   .site2 { display:grid; grid-template-columns:1fr 70px 1fr; align-items:center; width:100%; }
   .site2 .st { display:flex; flex-direction:column; align-items:center; gap:12px; }
@@ -141,6 +164,27 @@
   .ai.mid { background:var(--leaf); border:3px solid var(--green); }
   .ai .mini { position:absolute; right:14px; top:12px; width:92px; height:auto; }
   .aim3 .arrow { align-self:center; text-align:center; color:var(--green); font-size:34px; font-weight:900; }
+  .aim3.tight .ai { padding:16px 22px; }
+  .aim3.tight .ai h4 { font-size:28px; }
+  .aim3.tight .ai .t { margin-top:6px; font-size:19px; }
+  .aim3.tight .ai p { margin-top:4px; font-size:18px; }
+  .aim3.tight .ai .mini { width:74px; }
+  .why { width:100%; display:grid; grid-template-columns:1.25fr 1fr; gap:20px; }
+  .shrink { background:var(--cream); border-radius:20px; padding:14px 20px; display:flex; flex-direction:column; justify-content:center; gap:10px; }
+  .shrink .row { display:flex; align-items:center; gap:14px; }
+  .shrink .tl { width:96px; font-size:19px; font-weight:800; line-height:1.15; }
+  .shrink .tl small { display:block; font-size:12px; font-weight:600; color:var(--sub); }
+  .shrink .dots { flex:1; display:grid; grid-template-columns:repeat(15,1fr); gap:4px; }
+  .shrink .dots i { display:block; height:13px; border-radius:4px; background:var(--green); }
+  .shrink .dots i.off { background:#e2dfd3; }
+  .shrink .row b { width:92px; font-size:24px; font-weight:900; color:var(--green); text-align:right; white-space:nowrap; }
+  .again { background:var(--peach); border-left:6px solid var(--beak); border-radius:20px; padding:14px 22px; display:flex; flex-direction:column; justify-content:center; }
+  .again h4 { font-size:24px; }
+  .again h4 em { font-style:normal; color:var(--green); }
+  .again p { margin-top:8px; font-size:17px; line-height:1.55; color:var(--sub); }
+  .again p b { color:var(--beak); }
+  .bot { margin:14px auto 0; font-size:19px; color:var(--sub); background:var(--cream); border-radius:99px; padding:7px 20px; }
+  .bot b { color:var(--green); }
   .check { margin-top:22px; text-align:center; font-size:21px; }
   .check b { color:var(--beak); }
 
@@ -242,6 +286,9 @@
   .rv .goods img { width:100%; border-radius:12px; display:block; }
   .rv .goods figcaption { font-size:15px; font-weight:700; margin-top:4px; }
   .rv p b { color:var(--beak); }
+  .rev.even { grid-template-columns:repeat(3,1fr); gap:24px; }
+  .rev.even .rv { padding:20px 22px; }
+  .rev.even .rv .goods { gap:8px; }
 
   /* 끝 장 이름 */
   .endbox .names { margin-top:10px; display:flex; justify-content:center; gap:12px; }
@@ -297,63 +344,53 @@
       <div class="mkt">
         <div class="mk hi"><div class="k">TAM<small>전체 시장</small></div><b>154만 1천 회</b><span>1년 동안 광주로 간<br>관광여행 (2025)</span></div>
         <div class="mk"><div class="k">SAM</div><b>약 10만 9천 회</b><span>그중 부모님과 함께<br>(× 7.1%)</span></div>
-        <div class="mk unk"><div class="k">SOM</div><b>첫해 실측 예정</b><span>첫해에 홍보를 보고<br>골목까지 온 사람</span><div class="how">홍보 링크 · QR 방문 수 × 골목에 온 비율<br>숫자를 지어내지 않고 직접 잽니다</div></div>
+        <div class="mk unk"><div class="k">SOM</div><b>첫해 실측 예정</b><span>첫해에 홍보를 보고<br>골목까지 온 사람</span><div class="how">숫자를 지어내지 않고 직접 잽니다</div></div>
       </div>
     </div>
     <div class="src">출처: 문화체육관광부 · 한국문화관광연구원 「2025년 국민여행조사」 표 2-2-4 · 14-2-1 · market/size.md</div>
   </section>
 
   <!-- 2 상황 예시 ① · 양완수 -->
-  <section class="slide" data-next="식당 앞에 줄이 길다면요?">
-    <div class="label"><span class="no">2</span>상황 예시 ①</div>
+  <section class="slide" data-next="그래서 우리가 만든 화면은?">
+    <div class="label"><span class="no">2</span>상황 예시</div>
     <h2>광주의 유명한 보양식, <em>오리탕</em>에 대해 알아본다면?</h2>
-    <div class="setting" style="align-self:center">상황 설정: 부모님(조부모)을 모시고 광주 여행을 떠나는 자녀 A씨</div>
+    <div class="setting" style="align-self:center">상황 설정: 어머니를 모시고 광주 오리탕을 먹으러 간 딸 A씨</div>
     <div class="body">
       <div class="scene">
         <div>
           <ul class="tries">
-            <li><span class="n">01</span><div><b>검색 엔진에서 찾아보기</b><p>'광주 오리탕'을 검색하고,<br>리뷰와 블로그 글을 하나씩 직접 찾아봅니다.</p></div></li>
-            <li><span class="n">02</span><div><b>네이버 지도에서 찾아보기</b><p>'광주 오리탕'을 검색했는데,<br>다른 지역의 오리 요리까지 함께 나온다면?</p></div></li>
+            <li><span class="n">01</span><div><b>네이버 지도에서 가게 찾아보기</b><p>'광주 오리탕'을 검색했는데,<br>오리탕 가게가 너무 많아 고르기 어렵다면?</p></div></li>
+            <li><span class="n">02</span><div><b>가고 싶던 식당의 줄이 너무 길다면?</b><p>계속 기다릴지, 다른 가게로 갈지<br>어머니가 앉을 자리·위치·영업시간을 다시 확인합니다.</p></div></li>
           </ul>
           <div class="punch">가족에게 맞는 한 끼를 고르기까지, 확인할 정보가 많습니다.</div>
         </div>
-        <img class="sq" src="img/yang-a.png" alt="노트북으로 검색하며 고민하는 A씨">
+        <img src="img/yang-b.png" alt="어머니와 함께 긴 줄 앞에서 기다리는 모습">
       </div>
     </div>
-    <div class="src">상황 예시: 부모님 동행 여행자의 정보 탐색 과정</div>
   </section>
 
-  <!-- 3 상황 예시 ② · 양완수 -->
-  <section class="slide" data-next="그래서 우리가 만든 화면은?">
-    <div class="label"><span class="no">3</span>상황 예시 ②</div>
-    <h2>가고 싶었던 오리탕 식당의 <em>줄이 너무 길다면?</em></h2>
-    <div class="setting" style="align-self:center">상황 설정: 어머니와 함께 오리탕 식당을 찾은 딸 B씨</div>
-    <div class="body">
-      <div class="scene">
-        <div>
-          <div class="ask">계속 기다릴까요,<br><em>다른 가게로 갈까요?</em></div>
-          <div class="need">어머니가 편히 앉을 자리와<br>다른 가게의 위치·영업시간을<br>다시 확인해야 합니다.</div>
-          <div class="punch">가게를 정한 뒤에도, 가족을 위한 선택은 이어집니다.</div>
-        </div>
-        <img src="img/yang-b.png" alt="어머니와 함께 긴 줄 앞에서 기다리는 B씨">
-      </div>
-    </div>
-    <div class="src">상황 예시: 부모님 동행 여행자의 식당 대기와 대안 탐색</div>
-  </section>
-
-  <!-- 4 사이트 시안 ① · 안시현 -->
+  <!-- 3 사이트 시안 ① · 안시현 -->
   <section class="slide" data-next="조건을 고르면 어떻게 되나요?">
-    <div class="label"><span class="no">4</span>사이트 시안 ①</div>
+    <div class="label"><span class="no">3</span>사이트 시안 ①</div>
     <div class="body">
-      <div class="site1">
+      <div class="site1 three">
         <div>
-          <h2 style="text-align:left;margin:0 0 22px">휴대폰 <em>한 화면에서 9곳</em>을<br>비교해요</h2>
+          <h2 style="text-align:left;margin:0 0 22px;font-size:38px">휴대폰 <em>한 화면에서 9곳</em>을<br>비교해요</h2>
           <ol class="flow3">
             <li><span class="n">1</span><div><b>9곳을 한 번에 보기</b>영업 여부 · 좌석 · 브레이크 타임 · 가격</div></li>
             <li><span class="n">2</span><div><b>필요한 곳만 골라 보기</b>지금 영업 · 1인분 · 주차 · 유아의자</div></li>
             <li><span class="n">3</span><div><b>가게를 누르면 바로</b>전화 문의 · 길찾기</div></li>
-            <li class="goal"><span class="n">4</span><div><b>먹는 법은 팀 홈페이지에서</b>미나리 → 들깨 초장 → 콕</div></li>
           </ol>
+        </div>
+        <div class="busy">
+          <div class="bh"><b>구글 지도 '붐비는 시간'</b><span class="soon">MVP에 추가 예정</span></div>
+          <div class="bt">○○오리탕 · 토요일 <small>가게 카드에 붙일 그림</small></div>
+          <div class="bars">
+            <div><i style="height:30%"></i>11</div><div><i class="hot" style="height:72%"></i>12</div><div><i class="hot" style="height:84%"></i>13</div><div><i style="height:46%"></i>14</div><div class="now"><i style="height:28%"></i>15</div><div><i style="height:32%"></i>16</div><div><i style="height:48%"></i>17</div><div><i class="hot" style="height:78%"></i>18</div><div><i class="hot" style="height:68%"></i>19</div><div><i style="height:40%"></i>20</div>
+          </div>
+          <div class="lg"><span><i class="hot"></i>붐빔</span><span><i></i>덜 붐빔</span></div>
+          <p class="bp">부모님을 줄에 오래 세우지 않고<br><b>덜 붐비는 때</b>에 맞춰 옵니다</p>
+          <p class="bn">막대 높이는 예시입니다 · 실제 값은 조사 전</p>
         </div>
         <figure class="phonefig">
           <span class="crop" style="width:220.6px;height:470px"><img src="img/ahn-06.png" alt="오리탕집 9곳 한눈에 화면" style="width:1008.3px;margin-left:-714.2px;margin-top:-28.9px"></span>
@@ -361,13 +398,12 @@
         </figure>
       </div>
     </div>
-    <div class="src">oristreet-mvp.vercel.app · 2026-12-03 촬영 · 모르는 칸은 "?" · "문의" · 임시휴무는 반영 못 함</div>
   </section>
 
-  <!-- 5 사이트 시안 ② · 안시현 -->
+  <!-- 4 사이트 시안 ② · 안시현 -->
   <section class="slide" data-next="이 화면을 안내하는 오미는?">
-    <div class="label"><span class="no">5</span>사이트 시안 ②</div>
-    <h2>아이와 왔다면, <em>이렇게 골라요</em></h2>
+    <div class="label"><span class="no">4</span>사이트 시안 ②</div>
+    <h2><em>예시</em></h2>
     <div class="body">
       <div class="site2">
         <div class="st">
@@ -381,12 +417,11 @@
         </div>
       </div>
     </div>
-    <div class="src">oristreet-mvp.vercel.app 화면 · 2026-12-03 15:22 촬영 · 상태는 시각마다 달라요 · "?"는 매장 문의</div>
   </section>
 
-  <!-- 6 캐릭터 ① · 박준영 5장 -->
+  <!-- 5 캐릭터 ① · 박준영 5장 -->
   <section class="slide" data-next="오미는 무엇을 챙기나요?">
-    <div class="label"><span class="no">6</span>캐릭터 ①</div>
+    <div class="label"><span class="no">5</span>캐릭터 ①</div>
     <h2>골목의 정을 닮은 흰 오리 <em>'오미'</em>가<br>처음 온 가족을 안내합니다</h2>
     <div class="body">
       <div class="char5">
@@ -403,12 +438,11 @@
         </ul>
       </div>
     </div>
-    <div class="src">출처: brand/world-bible.md 2번 · brand/persona.md · 김여민/K-웰니스/오미-기획안.md (캐릭터 설정은 팀이 지은 것)</div>
   </section>
 
-  <!-- 7 캐릭터 ② · 안시현 -->
+  <!-- 6 캐릭터 ② · 안시현 -->
   <section class="slide" data-next="이 기획전은 무엇을 위해 하나요?">
-    <div class="label"><span class="no">7</span>캐릭터 ②</div>
+    <div class="label"><span class="no">6</span>캐릭터 ②</div>
     <h2>손님이 망설일 때 <em>오미가 챙깁니다</em></h2>
     <div class="body">
       <div class="care">
@@ -417,16 +451,26 @@
         <div class="cc"><div class="q">"줄이 너무 긴데…"</div><div class="down">↓</div><div class="card"><span class="crop" style="width:160.0px;height:200px"><img src="img/ahn-03.png" alt="고민하는 오미" style="width:1536.0px;margin-left:-1144.0px;margin-top:-420.0px"></span><b>옆집 정보 안내</b><span>영업 중 · 좌석 · 브레이크 타임</span></div></div>
       </div>
     </div>
-    <div class="src">팀 brand/world-bible.md · journey/pain-top3.md · 줄 자체를 줄이거나 맛을 바꾸지는 못함 · 주문량은 가게별 확인 필요</div>
+    <p class="bot">💬 홈페이지의 <b>오미 챗봇</b>에게 궁금한 것을 직접 물어볼 수도 있어요</p>
   </section>
 
-  <!-- 8 기획전의 목적 · 양완수 -->
+  <!-- 7 기획전의 목적 · 양완수 -->
   <section class="slide" data-next="골목에 사람을 어떻게 데려오나요?">
-    <div class="label"><span class="no">8</span>기획전의 목적</div>
+    <div class="label"><span class="no">7</span>기획전의 목적</div>
     <h2>오리탕의 <em>낯섦을 줄여</em> 첫 방문을 돕습니다</h2>
     <p class="lead">당장의 수익보다 광주 오리탕을 편하게 접하는 경험에 집중합니다</p>
-    <div class="body">
-      <div class="aim3">
+    <div class="body" style="flex-direction:column;gap:16px">
+      <div class="why">
+        <div class="shrink">
+          <div class="row"><span class="tl">전성기<small>1980년대</small></span><span class="dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><b>30여 곳</b></div>
+          <div class="row"><span class="tl">지금<small>약 200m 골목</small></span><span class="dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i></span><b>10여 곳</b></div>
+        </div>
+        <div class="again">
+          <h4>골목 <em>전체를 다시 붐비게</em> 하고 싶습니다</h4>
+          <p>한두 집에만 몰리는 줄을 <b>골목 전체로</b> 나누고 · 처음 온 가족도 <b>헤매지 않게</b> · 먹고 나서도 <b>걷고 머물게</b></p>
+        </div>
+      </div>
+      <div class="aim3 tight">
         <div class="ai"><div class="n">01</div><h4>발견</h4><div class="t">홍보영상과 블로그</div><p>광주 음식에 대한 관심을<br>기획전으로 연결</p></div>
         <div class="arrow">→</div>
         <div class="ai mid"><img class="mini" src="img/yang-omi.png" alt="미나리를 안은 오미"><div class="n">02</div><h4>이해</h4><div class="t">귀여운 캐릭터의 안내</div><p>친근한 캐릭터로<br>진입 장벽 ↓</p></div>
@@ -434,13 +478,11 @@
         <div class="ai"><div class="n">03</div><h4>선택과 방문</h4><div class="t">가게 비교와 코스</div><p>일행에게 맞는 가게를 고르고<br>전화·지도로 방문 준비</p></div>
       </div>
     </div>
-    <div class="src">운영 방향은 제안이며, 유입과 이용 행동은 측정 전</div>
   </section>
 
-  <!-- 9 활동 프로그램 · 박준영 6장 -->
+  <!-- 8 활동 프로그램 · 박준영 6장 -->
   <section class="slide" data-next="그러면 돈은 어떻게 버나요?">
-    <div class="label"><span class="no">9</span>활동 프로그램</div>
-    <span class="tag soon">생각 중 · 확정 아님</span>
+    <div class="label"><span class="no">8</span>활동 프로그램</div>
     <h2><em>유동인구를 늘리기 위한 QR 빙고</em>로<br>광주역 → 오리탕거리 → 푸른길을 잇습니다</h2>
     <div class="body">
       <div class="promo">
@@ -477,46 +519,43 @@
         <div class="bench">참고: 카카오 곳곳 산책빙고 — 공주 12곳 QR을 찍고 반다나 · 돗자리 · 양우산 · 상품권 2만 원을 받으려 이른 아침부터 줄을 섰습니다</div>
       </div>
     </div>
-    <div class="src">출처: exhibition/omi-bingo.md (팀 초안 · 곳곳 선물은 블로그 요약만 확인)</div>
   </section>
 
-  <!-- 10 굿즈 BM · 김여민 -->
+  <!-- 9 굿즈 BM · 김여민 -->
   <section class="slide">
-    <div class="label"><span class="no">10</span>굿즈 BM</div>
-    <h2>첫 수입은 <em>오미 굿즈 직접 판매</em>로 시작하고,<br>금액은 첫 판매 뒤에 잽니다</h2>
+    <div class="label"><span class="no">9</span>수익 모델 (BM)</div>
+    <h2>앞으로 <em>세 가지 수입원</em>을 만들 예정입니다</h2>
+    <p class="lead">세 가지 모두 예정이며, 금액은 실제로 해 본 뒤에 잽니다</p>
     <div class="body">
-      <div class="rev">
+      <div class="rev even">
         <div class="rv first">
-          <div class="when">① 먼저</div>
+          <div class="when">예정</div>
           <h4>굿즈 직접 판매</h4>
           <div class="goods">
             <figure><img src="img/goods-keyring.png" alt="오미 키링"><figcaption>키링 (메인)</figcaption></figure>
             <figure><img src="img/goods-apron.png" alt="오미 앞치마"><figcaption>앞치마</figcaption></figure>
             <figure><img src="img/goods-sticker.png" alt="오미 스티커"><figcaption>스티커</figcaption></figure>
           </div>
-          <p>오미 굿즈를 기획전 · 골목 손님에게<br><b>키링 7,000원</b>(상상) · 제작비 개당 780원</p>
+          <p>오미 굿즈를 기획전 · 골목 손님에게<br>키링 7,000원(상상) · 제작비 개당 780원</p>
           <p>우리 수입 <span class="unk">첫 판매 후 측정</span></p>
         </div>
-        <div class="arrow">→</div>
-        <div class="rv later">
-          <div class="when">② 판매처 답을 받은 뒤</div>
+        <div class="rv first">
+          <div class="when">예정</div>
           <h4>택배 수수료</h4>
           <p>우리 페이지를 보고 산<br>오리탕 택배 · 밀키트</p>
           <p>수수료율 <span class="unk">판매처 협의 후 확정</span></p>
         </div>
-        <div class="arrow">→</div>
-        <div class="rv later">
-          <div class="when">③ 함께 알아봄</div>
+        <div class="rv first">
+          <div class="when">예정</div>
           <h4>협찬</h4>
           <p>골목 가게</p>
           <p>협찬금 <span class="unk">제안 예정</span></p>
         </div>
       </div>
     </div>
-    <div class="src">근거: bm/revenue.md "팀이 고른 순서" (2026-11-27) · 계약된 수입 0건 · 키링 제작비는 design/굿즈가격.md · 굿즈 사진: 팀 홈페이지/images</div>
   </section>
 
-  <!-- 11 마무리 · 팀원 -->
+  <!-- 10 마무리 · 팀원 -->
   <section class="slide end fresh">
     <svg class="deco tl"><use href="#sprig"/></svg><svg class="deco tr"><use href="#sprig"/></svg><svg class="deco bl"><use href="#sprig"/></svg><svg class="deco br"><use href="#sprig"/></svg>
     <div class="endbox">
