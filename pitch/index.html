@@ -37,7 +37,7 @@
   .body { flex:1; display:flex; align-items:center; justify-content:center; min-height:0; padding-top:8px; }
   .src { position:absolute; left:80px; bottom:20px; font-size:13px; color:#9a9f93; max-width:760px; }
   .pg { position:absolute; right:80px; bottom:20px; font-size:16px; color:#9a9f93; font-weight:700; }
-  .bridge { position:absolute; right:140px; bottom:15px; font-size:17px; font-weight:800; color:var(--beak); background:var(--peach); padding:6px 16px; border-radius:99px; }
+  .bridge { position:absolute; right:140px; bottom:20px; font-size:13px; font-weight:600; color:#9a9f93; background:#fff; padding:0; }
 
   /* 잘라 보이기 (원본 그림은 그대로, 보이는 칸만 정함) */
   .crop { display:block; overflow:hidden; flex:none; }
@@ -103,9 +103,21 @@
   .phonefig .crop { border-radius:26px; box-shadow:0 14px 32px rgba(0,0,0,.16); }
   .phonefig figcaption { font-size:19px; font-weight:800; color:var(--green); background:var(--leaf); padding:5px 16px; border-radius:99px; white-space:nowrap; }
 
-  .site1.three { grid-template-columns:1fr 360px auto; gap:30px; }
-  .site1.three .flow3 li { font-size:18px; padding:14px 16px; gap:14px; }
-  .site1.three .flow3 li b { font-size:23px; }
+  .site1.three { grid-template-columns:1fr auto; gap:60px; }
+  .site1.three .flow3 { gap:9px; }
+  .site1.three .flow3 li { font-size:17px; padding:9px 16px; gap:14px; }
+  .site1.three .flow3 li b { font-size:21px; }
+  .site1.three .flow3 .n { width:40px; height:40px; font-size:19px; }
+  .site1.three .soon { font-size:12px; font-weight:800; color:var(--beak); background:var(--peach); border:2px solid var(--beak); padding:1px 8px; border-radius:99px; vertical-align:3px; margin-left:6px; }
+  .phonefig.big { position:relative; }
+  .phonefig.big figcaption { position:absolute; bottom:14px; font-size:16px; box-shadow:0 4px 12px rgba(0,0,0,.15); }
+  .busy.mini { margin-top:12px; padding:10px 16px; border-radius:16px; }
+  .busy.mini .bt { margin:0; font-size:14px; color:var(--sub); }
+  .busy.mini .bars { height:62px; margin-top:6px; gap:5px; }
+  .busy.mini .bars div { font-size:11px; }
+  .busy.mini .bars .now::before { top:18%; font-size:11px; }
+  .busy.mini .lg { margin-top:5px; font-size:12px; }
+  .busy.mini .lg .bn { margin:0 0 0 auto; font-size:11px; }
   .busy { background:var(--cream); border-radius:22px; padding:18px 20px; display:flex; flex-direction:column; }
   .busy .bh { display:flex; align-items:center; justify-content:space-between; gap:8px; }
   .busy .bh b { font-size:19px; color:var(--green); }
@@ -178,7 +190,11 @@
   .shrink .dots i { display:block; height:13px; border-radius:4px; background:var(--green); }
   .shrink .dots i.off { background:#e2dfd3; }
   .shrink .row b { width:92px; font-size:24px; font-weight:900; color:var(--green); text-align:right; white-space:nowrap; }
-  .again { background:var(--peach); border-left:6px solid var(--beak); border-radius:20px; padding:14px 22px; display:flex; flex-direction:column; justify-content:center; }
+  .two { margin-top:18px; display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  .two div { background:var(--leaf); border-radius:16px; padding:12px 20px; display:flex; align-items:center; gap:12px; }
+  .two span { flex:none; font-size:15px; font-weight:800; color:#fff; background:var(--green); padding:3px 12px; border-radius:99px; }
+  .two b { font-size:20px; }
+  .again { width:100%; text-align:center; align-items:center; background:var(--peach); border-left:6px solid var(--beak); border-radius:20px; padding:14px 22px; display:flex; flex-direction:column; justify-content:center; }
   .again h4 { font-size:24px; }
   .again h4 em { font-style:normal; color:var(--green); }
   .again p { margin-top:8px; font-size:17px; line-height:1.55; color:var(--sub); }
@@ -344,7 +360,7 @@
       <div class="mkt">
         <div class="mk hi"><div class="k">TAM<small>전체 시장</small></div><b>154만 1천 회</b><span>1년 동안 광주로 간<br>관광여행 (2025)</span></div>
         <div class="mk"><div class="k">SAM</div><b>약 10만 9천 회</b><span>그중 부모님과 함께<br>(× 7.1%)</span></div>
-        <div class="mk unk"><div class="k">SOM</div><b>첫해 실측 예정</b><span>첫해에 홍보를 보고<br>골목까지 온 사람</span><div class="how">숫자를 지어내지 않고 직접 잽니다</div></div>
+        <div class="mk unk"><div class="k">SOM</div><b>첫해 실측 예정</b><span>첫해에 홍보를 보고<br>골목까지 온 사람</span></div>
       </div>
     </div>
     <div class="src">출처: 문화체육관광부 · 한국문화관광연구원 「2025년 국민여행조사」 표 2-2-4 · 14-2-1 · market/size.md</div>
@@ -375,25 +391,23 @@
     <div class="body">
       <div class="site1 three">
         <div>
-          <h2 style="text-align:left;margin:0 0 22px;font-size:38px">휴대폰 <em>한 화면에서 9곳</em>을<br>비교해요</h2>
+          <h2 style="text-align:left;margin:0 0 18px;font-size:36px">휴대폰 <em>한 화면에서 9곳</em>을 비교해요</h2>
           <ol class="flow3">
             <li><span class="n">1</span><div><b>9곳을 한 번에 보기</b>영업 여부 · 좌석 · 브레이크 타임 · 가격</div></li>
             <li><span class="n">2</span><div><b>필요한 곳만 골라 보기</b>지금 영업 · 1인분 · 주차 · 유아의자</div></li>
             <li><span class="n">3</span><div><b>가게를 누르면 바로</b>전화 문의 · 길찾기</div></li>
+            <li class="goal"><span class="n">4</span><div><b>덜 붐비는 시간 보기 <span class="soon">MVP에 추가 예정</span></b>구글 지도 '붐비는 시간'으로 줄을 피해 와요</div></li>
           </ol>
-        </div>
-        <div class="busy">
-          <div class="bh"><b>구글 지도 '붐비는 시간'</b><span class="soon">MVP에 추가 예정</span></div>
-          <div class="bt">○○오리탕 · 토요일 <small>가게 카드에 붙일 그림</small></div>
-          <div class="bars">
-            <div><i style="height:30%"></i>11</div><div><i class="hot" style="height:72%"></i>12</div><div><i class="hot" style="height:84%"></i>13</div><div><i style="height:46%"></i>14</div><div class="now"><i style="height:28%"></i>15</div><div><i style="height:32%"></i>16</div><div><i style="height:48%"></i>17</div><div><i class="hot" style="height:78%"></i>18</div><div><i class="hot" style="height:68%"></i>19</div><div><i style="height:40%"></i>20</div>
+          <div class="busy mini">
+            <div class="bt">예시 · ○○오리탕 토요일</div>
+            <div class="bars">
+              <div><i style="height:30%"></i>11</div><div><i class="hot" style="height:72%"></i>12</div><div><i class="hot" style="height:84%"></i>13</div><div><i style="height:46%"></i>14</div><div class="now"><i style="height:28%"></i>15</div><div><i style="height:32%"></i>16</div><div><i style="height:48%"></i>17</div><div><i class="hot" style="height:78%"></i>18</div><div><i class="hot" style="height:68%"></i>19</div><div><i style="height:40%"></i>20</div>
+            </div>
+            <div class="lg"><span><i class="hot"></i>붐빔</span><span><i></i>덜 붐빔</span><span class="bn">막대 높이는 예시 · 실제 값은 조사 전</span></div>
           </div>
-          <div class="lg"><span><i class="hot"></i>붐빔</span><span><i></i>덜 붐빔</span></div>
-          <p class="bp">부모님을 줄에 오래 세우지 않고<br><b>덜 붐비는 때</b>에 맞춰 옵니다</p>
-          <p class="bn">막대 높이는 예시입니다 · 실제 값은 조사 전</p>
         </div>
-        <figure class="phonefig">
-          <span class="crop" style="width:220.6px;height:470px"><img src="img/ahn-06.png" alt="오리탕집 9곳 한눈에 화면" style="width:1008.3px;margin-left:-714.2px;margin-top:-28.9px"></span>
+        <figure class="phonefig big">
+          <span class="crop" style="width:253.5px;height:540px"><img src="img/ahn-06.png" alt="오리탕집 9곳 한눈에 화면" style="width:1158.5px;margin-left:-820.6px;margin-top:-33.2px"></span>
           <figcaption>지금 실제로 열리는 화면</figcaption>
         </figure>
       </div>
@@ -457,25 +471,22 @@
   <!-- 7 기획전의 목적 · 양완수 -->
   <section class="slide" data-next="골목에 사람을 어떻게 데려오나요?">
     <div class="label"><span class="no">7</span>기획전의 목적</div>
-    <h2>오리탕의 <em>낯섦을 줄여</em> 첫 방문을 돕습니다</h2>
-    <p class="lead">당장의 수익보다 광주 오리탕을 편하게 접하는 경험에 집중합니다</p>
+    <h2>오리탕의 <em>낯섦을 줄이고</em>, <em>골목을 살립니다</em></h2>
+    <div class="two">
+      <div><span>목적 ①</span><b>오리탕의 낯섦을 줄여 첫 방문을 돕기</b></div>
+      <div><span>목적 ②</span><b>30여 곳에서 10여 곳으로 줄어든 골목을 살리기</b></div>
+    </div>
     <div class="body" style="flex-direction:column;gap:16px">
-      <div class="why">
-        <div class="shrink">
-          <div class="row"><span class="tl">전성기<small>1980년대</small></span><span class="dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><b>30여 곳</b></div>
-          <div class="row"><span class="tl">지금<small>약 200m 골목</small></span><span class="dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i></span><b>10여 곳</b></div>
-        </div>
-        <div class="again">
-          <h4>골목 <em>전체를 다시 붐비게</em> 하고 싶습니다</h4>
-          <p>한두 집에만 몰리는 줄을 <b>골목 전체로</b> 나누고 · 처음 온 가족도 <b>헤매지 않게</b> · 먹고 나서도 <b>걷고 머물게</b></p>
-        </div>
-      </div>
       <div class="aim3 tight">
         <div class="ai"><div class="n">01</div><h4>발견</h4><div class="t">홍보영상과 블로그</div><p>광주 음식에 대한 관심을<br>기획전으로 연결</p></div>
         <div class="arrow">→</div>
         <div class="ai mid"><img class="mini" src="img/yang-omi.png" alt="미나리를 안은 오미"><div class="n">02</div><h4>이해</h4><div class="t">귀여운 캐릭터의 안내</div><p>친근한 캐릭터로<br>진입 장벽 ↓</p></div>
         <div class="arrow">→</div>
         <div class="ai"><div class="n">03</div><h4>선택과 방문</h4><div class="t">가게 비교와 코스</div><p>일행에게 맞는 가게를 고르고<br>전화·지도로 방문 준비</p></div>
+      </div>
+      <div class="again">
+        <h4>골목 <em>전체를 다시 붐비게</em> 하고 싶습니다</h4>
+        <p>한두 집에만 몰리는 줄을 <b>골목 전체로</b> 나누고 · 처음 온 가족도 <b>헤매지 않게</b> · 먹고 나서도 <b>걷고 머물게</b></p>
       </div>
     </div>
   </section>
