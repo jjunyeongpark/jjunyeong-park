@@ -32,7 +32,8 @@
   .who b { color:var(--green); }
 
   h2 { margin:22px auto 0; text-align:center; font-size:44px; line-height:1.32; font-weight:800; letter-spacing:-1px; max-width:1100px; }
-  h2 em { font-style:normal; color:var(--green); background:linear-gradient(transparent 64%, #d8ecc9 64%); }
+  h2 em { font-style:normal; color:var(--green); position:relative; z-index:0; }
+  h2 em::after { content:""; position:absolute; left:0; right:0; bottom:.06em; height:.36em; background:#d8ecc9; z-index:-1; }
   .lead { margin-top:10px; text-align:center; font-size:21px; color:var(--sub); }
   .body { flex:1; display:flex; align-items:center; justify-content:center; min-height:0; padding-top:8px; }
   .src { position:absolute; left:80px; bottom:20px; font-size:13px; color:#9a9f93; max-width:760px; }
