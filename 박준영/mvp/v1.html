@@ -56,6 +56,19 @@
 <div class="detail" id="detail" aria-live="polite"><span class="hint">점을 눌러 보세요</span></div>
 <footer>정보는 각 가게의 공개 시간표 기준입니다. 임시휴무 · 변동은 매장에 문의해 주세요. 약도는 위치만 나타내며 길은 그리지 않았습니다.<br>수업용 기획안이며, 소개한 가게 · 판매처와 제휴하지 않았습니다</footer>
 <script>
+// 기록 (admin.html이 읽음): 방문 1번 · 식당 점 누름 → 서버(/api/track, Vercel Blob)에 저장.
+// 사람 구분은 이 기기에 남긴 임의 번호(vid)로만 합니다. 이름 · 연락처는 받지 않습니다.
+// 채널 구분: 주소 뒤에 ?ch=당근 처럼 붙이면 방문에 채널이 남습니다.
+const VID_KEY='omi-mvp-vid';
+function track(type,extra={}){
+ try{
+  let vid=localStorage.getItem(VID_KEY);
+  if(!vid){vid=Math.random().toString(36).slice(2,10);localStorage.setItem(VID_KEY,vid);}
+  const label=type==='visit'?extra.ch:extra.store;
+  fetch('/api/track',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type,vid,label}),keepalive:true}).catch(()=>{});
+ }catch(e){}
+}
+track('visit',{ch:new URLSearchParams(location.search).get('ch')||'직접'});
 const regular=(open,close,lastOrder=null,extra={})=>({open,close,lastOrder,...extra});
 const firstMonday=[{weekday:1,nth:1}];
 // 순서: 팀 VERIFIED_STORES 순서 그대로 (순위 아님). short: 지도 이름표, lat/lon: walking-evidence.json
@@ -126,7 +139,7 @@ ${lbl(s,x,y)}</g>`;
  });
  svg.innerHTML=out;
  svg.querySelectorAll('.pin').forEach(g=>{
-  const pick=()=>{selected=Number(g.dataset.i);render();};
+  const pick=()=>{selected=Number(g.dataset.i);track('tap',{store:STORES[selected].name});render();};
   g.addEventListener('click',pick);
   g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick();}});
  });

@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오미 MVP admin — 노출 · 방문 · 행동</title>
+<!--
+  오미 MVP admin — marketing/kpi.md 2. 목표 숫자 (12/11까지) 기준
+   - 노출 300: 당근 동네생활 조회수 + 밴드 글 읽은 수 + 블로그 조회수 (지인 단톡은 조회수가 없어 뺌) → 담당자가 직접 입력
+   - 방문 30: 단축 URL 클릭 수 → 직접 입력 (자동 기록은 참고값)
+   - 행동 5: 식당 정보를 한 번이라도 눌러 본 사람 → v0 · v1 자동 기록 (정보 보기 · 점 누른 사람 수), 직접 입력하면 그 값 우선
+  자동 기록 · 직접 입력 값은 서버(/api/stats · /api/input, Vercel Blob 비공개 저장소 omi-mvp-log)에 저장됩니다. 누구 휴대폰에서 들어와도 셉니다.
+-->
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:#f6f3ee;color:#222;line-height:1.45}
+  main{max-width:860px;margin:0 auto;padding:16px 14px 40px}
+  h1{font-size:20px;margin:0 0 2px}
+  .sub{font-size:13px;color:#666}
+  h2{font-size:15px;margin:22px 0 8px}
+  .funnel{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+  @media(max-width:620px){.funnel{grid-template-columns:1fr}}
+  .card{background:#fff;border:1px solid #e2ddd4;border-radius:12px;padding:12px 14px}
+  .step{font-size:13px;color:#666;font-weight:700}
+  .big{font-size:30px;font-weight:800;margin:2px 0}
+  .big small{font-size:14px;color:#777;font-weight:600}
+  .bar{height:8px;background:#eee8dd;border-radius:4px;overflow:hidden;margin:6px 0 4px}
+  .bar i{display:block;height:100%;background:#c0502e;border-radius:4px}
+  .bar i.done{background:#2e8b4a}
+  .what{font-size:12px;color:#777}
+  .rate{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:14px}
+  .rate span{background:#fff;border:1px solid #e2ddd4;border-radius:8px;padding:6px 10px}
+  table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #e2ddd4;border-radius:10px;overflow:hidden;font-size:14px}
+  th,td{padding:7px 10px;border-bottom:1px solid #eee8dd;text-align:left}
+  th{background:#faf7f1;font-size:13px;color:#555}
+  td.n{text-align:right;font-variant-numeric:tabular-nums}
+  input[type=number]{width:90px;padding:4px 6px;font-size:14px;border:1px solid #cfc8bc;border-radius:6px;text-align:right}
+  .note{font-size:12px;color:#777;margin-top:6px}
+  .src{font-size:11px;color:#8a5a00;background:#fff1d6;border-radius:4px;padding:1px 5px;margin-left:4px}
+  button{font:inherit;font-size:13px;padding:5px 10px;border:1px solid #cfc8bc;background:#fff;border-radius:6px;cursor:pointer}
+  button:hover{background:#faf7f1}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .muted{color:#999}
+  #gate{max-width:320px;margin:80px auto;background:#fff;border:1px solid #e2ddd4;border-radius:12px;padding:18px}
+  #gate input{width:100%;padding:8px;font-size:15px;border:1px solid #cfc8bc;border-radius:6px;margin:10px 0}
+  #gate .err{color:#a33;font-size:13px;min-height:18px}
+</style>
+</head>
+<body>
+<form id="gate" hidden>
+  <h1>오미 MVP admin</h1>
+  <input type="password" id="pw" placeholder="비밀번호" autocomplete="current-password" required>
+  <button type="submit">들어가기</button>
+  <div class="err" id="err"></div>
+</form>
+<main hidden>
+  <h1>오미 MVP admin</h1>
+  <div class="sub" id="sub"></div>
+
+  <div class="funnel" id="funnel"></div>
+  <div class="rate" id="rate"></div>
+
+  <h2>노출 — 채널별 조회수 (직접 입력)</h2>
+  <table>
+    <thead><tr><th>채널</th><th>맡는 사람</th><th>무엇을 세나</th><th style="text-align:right">조회수</th></tr></thead>
+    <tbody id="expo"></tbody>
+  </table>
+  <div class="note">지인 단톡(안시현)은 조회수가 없어 노출 합계에서 뺍니다 (kpi.md 2번).</div>
+
+  <h2>방문 · 행동</h2>
+  <table>
+    <thead><tr><th>항목</th><th>기준</th><th style="text-align:right">자동 기록</th><th style="text-align:right">직접 입력</th></tr></thead>
+    <tbody>
+      <tr><td>방문</td><td>단축 URL 클릭 수 (자동 기록은 MVP 열린 수)</td><td class="n" id="autoVisit"></td><td class="n"><input type="number" min="0" id="m_visit" placeholder="—"></td></tr>
+      <tr><td>행동</td><td>식당 정보를 한 번이라도 눌러 본 사람</td><td class="n" id="autoAct"></td><td class="n"><input type="number" min="0" id="m_act" placeholder="—"></td></tr>
+    </tbody>
+  </table>
+  <div class="note">직접 입력 칸에 숫자가 있으면 위 카드에 그 값을 씁니다. 비우면 방문은 0(단축 URL 기준이라), 행동은 자동 기록 값을 씁니다.</div>
+
+  <h2>채널별 방문 <span class="muted" style="font-weight:400;font-size:12px">— ?ch=당근 처럼 붙인 주소로 들어온 방문 (자동 기록)</span></h2>
+  <table><thead><tr><th>채널</th><th style="text-align:right">방문 수</th><th style="text-align:right">방문한 사람</th><th style="text-align:right">식당 누른 사람</th></tr></thead><tbody id="byCh"></tbody></table>
+
+  <h2>식당별 누름 (자동 기록)</h2>
+  <table><thead><tr><th>식당</th><th style="text-align:right">누른 횟수</th><th style="text-align:right">누른 사람</th></tr></thead><tbody id="byStore"></tbody></table>
+
+  <h2>최근 기록 20건</h2>
+  <table><thead><tr><th>시각</th><th>종류</th><th>내용</th><th>사람(기기)</th></tr></thead><tbody id="recent"></tbody></table>
+
+  <div class="row">
+    <button id="exp">기록 내보내기 (JSON)</button>
+  </div>
+  <div class="note" id="status"></div>
+</main>
+<script>
+const GOAL={expo:300,visit:30,act:5}, DEADLINE='2026-12-11';
+const CH=[
+ {k:'daangn',name:'당근',who:'박준영',what:'동네생활 조회수'},
+ {k:'band',name:'밴드',who:'양완수',what:'글 읽은 수'},
+ {k:'blog',name:'블로그',who:'김여민',what:'조회수'}
+];
+let DATA={log:[],input:{}},saveTimer=null;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const getLog=()=>DATA.log, getIn=()=>DATA.input;
+const PW_KEY='omi-admin-pw';
+const hdr=()=>({'Content-Type':'application/json','x-admin-key':sessionStorage.getItem(PW_KEY)||''});
+const say=t=>document.getElementById('status').textContent=t;
+const setIn=o=>{DATA.input=o;clearTimeout(saveTimer);say('저장 중…');
+ saveTimer=setTimeout(()=>fetch('/api/input',{method:'POST',headers:hdr(),body:JSON.stringify(o)})
+  .then(r=>{if(!r.ok)throw 0;say('저장됨 · '+new Date().toLocaleTimeString('ko-KR'))}).catch(()=>say('저장 실패 — 다시 입력해 주세요')),700);};
+async function load(){
+ try{const r=await fetch('/api/stats',{cache:'no-store',headers:hdr()});if(r.status===401)return false;if(!r.ok)throw 0;const d=await r.json();
+  DATA.log=d.log;if(!saveTimer)DATA.input=d.input;say('서버 기록 불러옴 · '+new Date().toLocaleTimeString('ko-KR')+' (30초마다 새로고침)');}
+ catch(e){say('서버 기록을 못 불러왔습니다');}
+ return true;
+}
+const num=v=>v===''||v==null||isNaN(v)?null:Math.max(0,Math.floor(Number(v)));
+const pct=(a,b)=>b?Math.round(a/b*1000)/10+'%':'—';
+
+function build(){
+ const inp=getIn();
+ document.getElementById('expo').innerHTML=CH.map(c=>`<tr><td>${c.name}</td><td>${c.who}</td><td>${c.what}</td><td class="n"><input type="number" min="0" data-k="${c.k}" value="${inp[c.k]??''}" placeholder="—"></td></tr>`).join('')
+  +`<tr><td>지인 단톡</td><td>안시현</td><td class="muted">조회수 없음 — 합계 제외</td><td class="n muted">—</td></tr>`;
+ document.getElementById('m_visit').value=inp.visit??'';
+ document.getElementById('m_act').value=inp.act??'';
+ document.querySelectorAll('input[type=number]').forEach(el=>el.addEventListener('input',()=>{
+  const o=getIn(),k=el.dataset.k||el.id.slice(2);const v=num(el.value);
+  if(v==null)delete o[k];else o[k]=v;setIn(o);render();
+ }));
+}
+
+function render(){
+ const log=getLog(),inp=getIn();
+ const visits=log.filter(e=>e.type==='visit'),taps=log.filter(e=>e.type==='tap');
+ const visitors=new Set(visits.map(e=>e.vid)),tappers=new Set(taps.map(e=>e.vid));
+ const expo=CH.reduce((s,c)=>s+(inp[c.k]||0),0);
+ const visit=inp.visit??0, act=inp.act??tappers.size;
+ const today=new Date(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul'}).format(new Date())+'T00:00:00Z');
+ const left=Math.round((new Date(DEADLINE+'T00:00:00Z')-today)/864e5);
+ document.getElementById('sub').textContent=`목표 기한 12/11까지 ${left>0?left+'일 남음':left===0?'오늘 마감':'마감 지남'} · 기준: marketing/kpi.md · 목표 숫자는 (판단)`;
+
+ const card=(step,v,goal,what,src)=>{const p=Math.min(100,v/goal*100);
+  return `<div class="card"><div class="step">${step}${src?`<span class="src">${src}</span>`:''}</div><div class="big">${v.toLocaleString()} <small>/ ${goal}</small></div><div class="bar"><i class="${v>=goal?'done':''}" style="width:${p}%"></i></div><div class="what">${Math.round(v/goal*100)}% · ${what}</div></div>`;};
+ document.getElementById('funnel').innerHTML=
+  card('노출',expo,GOAL.expo,'당근 + 밴드 + 블로그 조회수','직접 입력')+
+  card('방문',visit,GOAL.visit,'단축 URL 클릭 수','직접 입력')+
+  card('행동',act,GOAL.act,'식당 정보를 눌러 본 사람',inp.act!=null?'직접 입력':'자동 기록');
+ document.getElementById('rate').innerHTML=`<span>노출 → 방문 <b>${pct(visit,expo)}</b></span><span>방문 → 행동 <b>${pct(act,visit)}</b></span><span>노출 → 행동 <b>${pct(act,expo)}</b></span>`;
+
+ document.getElementById('autoVisit').innerHTML=`${visits.length}회 · ${visitors.size}명`;
+ document.getElementById('autoAct').textContent=`${tappers.size}명`;
+
+ const chs={};visits.forEach(e=>{const c=e.ch||'직접';(chs[c]??={n:0,v:new Set()}).n++;chs[c].v.add(e.vid);});
+ const chRows=Object.entries(chs).sort((a,b)=>b[1].n-a[1].n);
+ document.getElementById('byCh').innerHTML=chRows.length?chRows.map(([c,o])=>`<tr><td>${esc(c)}</td><td class="n">${o.n}</td><td class="n">${o.v.size}</td><td class="n">${[...o.v].filter(v=>tappers.has(v)).length}</td></tr>`).join(''):`<tr><td colspan="4" class="muted">기록 없음</td></tr>`;
+
+ const st={};taps.forEach(e=>{(st[e.store]??={n:0,v:new Set()}).n++;st[e.store].v.add(e.vid);});
+ const stRows=Object.entries(st).sort((a,b)=>b[1].n-a[1].n);
+ document.getElementById('byStore').innerHTML=stRows.length?stRows.map(([s,o])=>`<tr><td>${esc(s)}</td><td class="n">${o.n}</td><td class="n">${o.v.size}</td></tr>`).join(''):`<tr><td colspan="3" class="muted">기록 없음</td></tr>`;
+
+ const fmt=t=>new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(t));
+ const rec=log.slice(-20).reverse();
+ document.getElementById('recent').innerHTML=rec.length?rec.map(e=>`<tr><td>${fmt(e.t)}</td><td>${e.type==='visit'?'방문':'식당 누름'}</td><td>${esc(e.type==='visit'?'채널: '+(e.ch||'직접'):e.store)}</td><td class="muted">${esc(e.vid)}</td></tr>`).join(''):`<tr><td colspan="4" class="muted">기록 없음 — MVP를 열고 「정보 보기」를 눌러 보면 여기 쌓입니다</td></tr>`;
+}
+
+document.getElementById('exp').onclick=()=>{
+ const blob=new Blob([JSON.stringify({input:getIn(),log:getLog()},null,1)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='omi-mvp-log.json';a.click();
+};
+function start(){
+ document.getElementById('gate').hidden=true;document.querySelector('main').hidden=false;
+ build();render();setInterval(()=>load().then(ok=>ok?render():location.reload()),30000);
+}
+document.getElementById('gate').onsubmit=async e=>{
+ e.preventDefault();sessionStorage.setItem(PW_KEY,document.getElementById('pw').value);
+ if(await load())start();else{sessionStorage.removeItem(PW_KEY);document.getElementById('err').textContent='비밀번호가 맞지 않습니다';}
+};
+load().then(ok=>ok?start():(document.getElementById('gate').hidden=false,document.getElementById('pw').focus()));
+</script>
+</body>
+</html>
