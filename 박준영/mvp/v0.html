@@ -6,6 +6,7 @@
 <title>오미 v0 — 골목 9곳 지금 상태</title>
 <!--
   오미 MVP v0 (팀 mvp/mvp.md 4절 "넣는다: 9곳 비교 카드")
+  가게 목록: Supabase stores 표에서 불러옴 (이름 · 자리 · 쉬는 시간 · 확인일). 영업 시간표만 코드 안 SCHEDULES.
   데이터 출처 (팀 저장소 starlike2you/AXC_team6, 2026-12-02 복사, 새로 모으지 않음)
    - 영업시간 · 쉬는 시간 · 휴무 · 확인일: 홈페이지/place-verification.mjs VERIFIED_STORES (checked 2026-11-25)
    - 가게 이름 · 자리(입식): 홈페이지/map-places.js — "자리" 칸은 풍년오리탕만 있음
@@ -58,18 +59,31 @@ track('visit',new URLSearchParams(location.search).get('ch')||'직접');
 const opened=new Set();
 const regular=(open,close,lastOrder=null,extra={})=>({open,close,lastOrder,...extra});
 const firstMonday=[{weekday:1,nth:1}];
-// 순서: 팀 VERIFIED_STORES 순서 그대로 (순위 아님)
-const STORES=[
- {name:'영미오리탕',seat:null,breakText:'주말 15:00–17:00',checked:'2026-11-25',schedule:regular('11:00','21:00','20:00',{monthlyClosed:firstMonday,breaks:[{days:[0,6],start:'15:00',end:'17:00'}]})},
- {name:'태화오리탕',seat:null,breakText:'주말 15:30–16:30',checked:'2026-11-25',schedule:regular('11:00','22:00','21:00',{weekendOpen:'10:30',monthlyClosed:firstMonday,breaks:[{days:[0,6],start:'15:30',end:'16:30'}]})},
- {name:'영양오리탕',seat:null,breakText:'안내 없음',checked:'2026-11-25',schedule:regular('11:00','22:00')},
- {name:'풍년오리탕',seat:'입식',breakText:'안내 없음',checked:'2026-11-25',schedule:regular('11:00','21:00','20:30',{monthlyClosed:firstMonday})},
- {name:'영일오리탕',seat:null,breakText:'안내 없음',checked:'2026-11-25',schedule:regular('10:00','21:00','20:30',{monthlyClosed:firstMonday})},
- {name:'장성오리탕',seat:null,breakText:'안내 없음',checked:'2026-11-25',schedule:{temporaryClosed:true}},
- {name:'현대오리탕',seat:null,breakText:'매일 14:00–17:00',checked:'2026-11-25',schedule:regular('11:00','21:00',null,{monthlyClosed:[...firstMonday,{weekday:0,nth:4}],breaks:[{days:[0,1,2,3,4,5,6],start:'14:00',end:'17:00'}]})},
- {name:'영광오리탕',seat:null,breakText:'안내 없음',checked:'2026-11-25',schedule:regular('09:00','22:00')},
- {name:'보미약오리탕',seat:null,breakText:null,checked:'2026-11-25',schedule:null}
-];
+// 가게 목록(이름 · 자리 · 쉬는 시간 · 확인일)은 Supabase stores 표에서 불러옵니다.
+// 키는 Supabase > Project Settings > API Keys 의 publishable(anon) 키를 넣습니다. (공개용 키, RLS로 읽기만 허용)
+const SUPABASE_URL='https://wubfhugeapcjtiyyiysm.supabase.co';
+const SUPABASE_KEY='sb_publishable_VQgbNCND6hKQVCEXk3XUfA_CBBXWouO';
+// 상태 계산용 영업 시간표는 stores 표에 아직 칸이 없어 코드에 남깁니다 (가게 이름으로 연결).
+const SCHEDULES={
+ '영미오리탕':regular('11:00','21:00','20:00',{monthlyClosed:firstMonday,breaks:[{days:[0,6],start:'15:00',end:'17:00'}]}),
+ '태화오리탕':regular('11:00','22:00','21:00',{weekendOpen:'10:30',monthlyClosed:firstMonday,breaks:[{days:[0,6],start:'15:30',end:'16:30'}]}),
+ '영양오리탕':regular('11:00','22:00'),
+ '풍년오리탕':regular('11:00','21:00','20:30',{monthlyClosed:firstMonday}),
+ '영일오리탕':regular('10:00','21:00','20:30',{monthlyClosed:firstMonday}),
+ '장성오리탕':{temporaryClosed:true},
+ '현대오리탕':regular('11:00','21:00',null,{monthlyClosed:[...firstMonday,{weekday:0,nth:4}],breaks:[{days:[0,1,2,3,4,5,6],start:'14:00',end:'17:00'}]}),
+ '영광오리탕':regular('09:00','22:00'),
+ '보미약오리탕':null
+};
+// 표에 글자로 들어간 "확인 전"은 빈칸처럼 다룹니다 (화면에서 빨간 "확인 전"으로 표시)
+const blank=v=>v==null||v==='확인 전'?null:v;
+let STORES=[];
+async function loadStores(){
+ const res=await fetch(`${SUPABASE_URL}/rest/v1/stores?select=id,name,seat,break_time,checked_on&order=id`,{headers:{apikey:SUPABASE_KEY,Authorization:`Bearer ${SUPABASE_KEY}`}});
+ if(!res.ok)throw new Error(`stores ${res.status}`);
+ // 순서: stores 표 id 순서 (= 팀 VERIFIED_STORES 순서, 순위 아님)
+ STORES=(await res.json()).map(r=>({name:r.name,seat:blank(r.seat),breakText:blank(r.break_time),checked:r.checked_on??'확인 전',schedule:SCHEDULES[r.name]??null}));
+}
 const min=t=>Number(t.slice(0,2))*60+Number(t.slice(3));
 // visit-planning.mjs visitStatus() 로직 (duration 0)
 function status(s,date,time){
@@ -109,8 +123,9 @@ document.getElementById('cards').addEventListener('click',e=>{
  if(opened.has(i))opened.delete(i);else{opened.add(i);track('tap',STORES[i].name);}
  render();
 });
-render();
-setInterval(render,60000);
+loadStores().then(()=>{render();setInterval(render,60000);}).catch(()=>{
+ document.getElementById('cards').innerHTML='<p class="todo">가게 목록을 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.</p>';
+});
 </script>
 </body>
 </html>
