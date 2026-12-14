@@ -36,6 +36,10 @@
   .wait{font-size:12.5px;color:#555;display:flex;flex-wrap:wrap;align-items:center;gap:4px}
   .wait button{font:inherit;font-size:12.5px;background:#fff;border:1px solid #cfc8bb;border-radius:14px;padding:2px 9px;cursor:pointer}
   .wait button:disabled{opacity:.5;cursor:default}
+  .wait button.on{font-weight:700}
+  .wait button.on.l-없음{background:#e3f2e6;border-color:#1d6b32;color:#1d6b32}
+  .wait button.on.l-조금{background:#fff1d6;border-color:#8a5a00;color:#8a5a00}
+  .wait button.on.l-많음{background:#fde2e0;border-color:#a33;color:#a33}
   .wait .msg{flex-basis:100%;color:#1d6b32}
   .wait .msg.err{color:#a33}
   footer{font-size:12px;color:#666;padding:12px 14px 20px}
@@ -120,7 +124,7 @@ function render(){
   const [cls,label]=status(s.schedule,date,time);
   const o=opened.has(i);
   return `<article class="card${o?' open':''}"><div class="name">${esc(s.name)}</div><div class="state s-${cls}">${label}</div>
-<div class="wait">지금 줄:${['없음','조금','많음'].map(l=>`<button data-w="${i}" data-l="${l}"${sending.has(i)?' disabled':''}>${l}</button>`).join('')}${sent[i]?`<span class="msg${sent[i].err?' err':''}">${esc(sent[i].text)}</span>`:''}</div>
+<div class="wait">지금 줄:${['없음','조금','많음'].map(l=>`<button data-w="${i}" data-l="${l}" class="l-${l}${sent[i]?.level===l?' on':''}" aria-pressed="${sent[i]?.level===l}"${sending.has(i)?' disabled':''}>${l}</button>`).join('')}${sent[i]?`<span class="msg${sent[i].err?' err':''}">${esc(sent[i].text)}</span>`:''}</div>
 <button class="more" data-i="${i}" aria-expanded="${o}">${o?'정보 접기 ▴':'정보 보기 ▾'}</button>
 <dl><dt>반 마리</dt><dd>${won(s.half)}</dd><dt>한 마리</dt><dd>${won(s.whole)}</dd><dt>1인분</dt><dd>${won(s.solo)}</dd><dt>자리</dt><dd>${val(s.seat)}</dd><dt>쉬는 시간</dt><dd>${val(s.breakText)}</dd><dt>확인</dt><dd>${s.checked}</dd></dl></article>`;
  }).join('');
@@ -134,7 +138,7 @@ async function sendWait(i,level){
  try{
   const r=await fetch(`${SUPABASE_URL}/rest/v1/waits`,{method:'POST',headers:{apikey:SUPABASE_KEY,Authorization:`Bearer ${SUPABASE_KEY}`,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({store_id:STORES[i].id,wait_level:level})});
   if(!r.ok)throw new Error(`waits ${r.status}`);
-  sent[i]={text:`"${level}" 남겼어요. 고마워요!`};
+  sent[i]={text:`"${level}" 남겼어요. 고마워요!`,level};
  }catch(e){sent[i]={text:'못 보냈어요. 잠시 뒤 다시 눌러 주세요.',err:true};}
  sending.delete(i);render();
 }
