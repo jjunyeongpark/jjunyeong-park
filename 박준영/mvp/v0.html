@@ -33,6 +33,11 @@
   .todo{color:#a33}
   .more{font:inherit;font-size:13px;color:#5a4b3a;background:#faf7f1;border:1px solid #e2ddd4;border-radius:6px;padding:4px 6px;cursor:pointer;text-align:left}
   .card:not(.open) dl{display:none}
+  .wait{font-size:12.5px;color:#555;display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+  .wait button{font:inherit;font-size:12.5px;background:#fff;border:1px solid #cfc8bb;border-radius:14px;padding:2px 9px;cursor:pointer}
+  .wait button:disabled{opacity:.5;cursor:default}
+  .wait .msg{flex-basis:100%;color:#1d6b32}
+  .wait .msg.err{color:#a33}
   footer{font-size:12px;color:#666;padding:12px 14px 20px}
 </style>
 </head>
@@ -41,10 +46,11 @@
   <h1>오리탕 골목 9곳, 지금 상태</h1>
   <div class="now" id="now"></div>
 </header>
-<main id="cards"></main>
+<main id="cards"><p>불러오는 중이에요…</p></main>
 <footer>정보는 각 가게의 공개 시간표 기준입니다. 임시휴무 · 변동은 매장에 문의해 주세요.<br>수업용 기획안이며, 소개한 가게 · 판매처와 제휴하지 않았습니다</footer>
 <script>
 // 기록 (admin.html이 읽음): 방문 1번 · 식당 "정보 보기" 누름 → 서버(/api/track, Vercel Blob)에 저장.
+// "지금 줄" 버튼은 따로 Supabase waits 표에 저장합니다 (아래 sendWait).
 // 사람 구분은 이 기기에 남긴 임의 번호(vid)로만 합니다. 이름 · 연락처는 받지 않습니다.
 // 채널 구분: 주소 뒤에 ?ch=당근 처럼 붙이면 방문에 채널이 남습니다.
 const VID_KEY='omi-mvp-vid';
@@ -79,10 +85,10 @@ const SCHEDULES={
 const blank=v=>v==null||v==='확인 전'?null:v;
 let STORES=[];
 async function loadStores(){
- const res=await fetch(`${SUPABASE_URL}/rest/v1/stores?select=id,name,seat,break_time,checked_on&order=id`,{headers:{apikey:SUPABASE_KEY,Authorization:`Bearer ${SUPABASE_KEY}`}});
+ const res=await fetch(`${SUPABASE_URL}/rest/v1/stores?select=id,name,seat,break_time,checked_on,price_half,price_whole,price_solo&order=id`,{headers:{apikey:SUPABASE_KEY,Authorization:`Bearer ${SUPABASE_KEY}`}});
  if(!res.ok)throw new Error(`stores ${res.status}`);
  // 순서: stores 표 id 순서 (= 팀 VERIFIED_STORES 순서, 순위 아님)
- STORES=(await res.json()).map(r=>({name:r.name,seat:blank(r.seat),breakText:blank(r.break_time),checked:r.checked_on??'확인 전',schedule:SCHEDULES[r.name]??null}));
+ STORES=(await res.json()).map(r=>({id:r.id,name:r.name,seat:blank(r.seat),breakText:blank(r.break_time),checked:r.checked_on??'확인 전',half:r.price_half,whole:r.price_whole,solo:r.price_solo,schedule:SCHEDULES[r.name]??null}));
 }
 const min=t=>Number(t.slice(0,2))*60+Number(t.slice(3));
 // visit-planning.mjs visitStatus() 로직 (duration 0)
@@ -105,6 +111,7 @@ function seoulNow(){
 }
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const val=v=>v==null?'<span class="todo">확인 전</span>':esc(v);
+const won=n=>n==null?val(null):esc(Number(n).toLocaleString('ko-KR')+'원');
 function render(){
  const {date,time}=seoulNow();
  const wd='일월화수목금토'[new Date(date+'T00:00:00Z').getUTCDay()];
@@ -113,11 +120,26 @@ function render(){
   const [cls,label]=status(s.schedule,date,time);
   const o=opened.has(i);
   return `<article class="card${o?' open':''}"><div class="name">${esc(s.name)}</div><div class="state s-${cls}">${label}</div>
+<div class="wait">지금 줄:${['없음','조금','많음'].map(l=>`<button data-w="${i}" data-l="${l}"${sending.has(i)?' disabled':''}>${l}</button>`).join('')}${sent[i]?`<span class="msg${sent[i].err?' err':''}">${esc(sent[i].text)}</span>`:''}</div>
 <button class="more" data-i="${i}" aria-expanded="${o}">${o?'정보 접기 ▴':'정보 보기 ▾'}</button>
-<dl><dt>자리</dt><dd>${val(s.seat)}</dd><dt>쉬는 시간</dt><dd>${val(s.breakText)}</dd><dt>확인</dt><dd>${s.checked}</dd></dl></article>`;
+<dl><dt>반 마리</dt><dd>${won(s.half)}</dd><dt>한 마리</dt><dd>${won(s.whole)}</dd><dt>1인분</dt><dd>${won(s.solo)}</dd><dt>자리</dt><dd>${val(s.seat)}</dd><dt>쉬는 시간</dt><dd>${val(s.breakText)}</dd><dt>확인</dt><dd>${s.checked}</dd></dl></article>`;
  }).join('');
 }
+// "지금 줄" 버튼: 누르면 Supabase waits 표에 한 줄 추가 (가게 번호 · 없음/조금/많음, 시각은 표가 채움)
+// 보내는 동안 그 가게 버튼을 잠가서 빠르게 두 번 눌러도 한 줄만 쌓입니다.
+const sending=new Set(),sent={};
+async function sendWait(i,level){
+ if(sending.has(i))return;
+ sending.add(i);sent[i]={text:'보내는 중…'};render();
+ try{
+  const r=await fetch(`${SUPABASE_URL}/rest/v1/waits`,{method:'POST',headers:{apikey:SUPABASE_KEY,Authorization:`Bearer ${SUPABASE_KEY}`,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({store_id:STORES[i].id,wait_level:level})});
+  if(!r.ok)throw new Error(`waits ${r.status}`);
+  sent[i]={text:`"${level}" 남겼어요. 고마워요!`};
+ }catch(e){sent[i]={text:'못 보냈어요. 잠시 뒤 다시 눌러 주세요.',err:true};}
+ sending.delete(i);render();
+}
 document.getElementById('cards').addEventListener('click',e=>{
+ const w=e.target.closest('[data-w]');if(w){sendWait(Number(w.dataset.w),w.dataset.l);return;}
  const b=e.target.closest('.more');if(!b)return;
  const i=Number(b.dataset.i);
  if(opened.has(i))opened.delete(i);else{opened.add(i);track('tap',STORES[i].name);}
