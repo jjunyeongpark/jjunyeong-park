@@ -133,7 +133,7 @@ function render(){
 <div class="wait">지금 줄:${['없음','조금','많음'].map(l=>`<button data-w="${i}" data-l="${l}" class="l-${l}${sent[i]?.level===l?' on':''}" aria-pressed="${sent[i]?.level===l}"${sending.has(i)?' disabled':''}>${l}</button>`).join('')}${sent[i]?`<span class="msg${sent[i].err?' err':''}">${esc(sent[i].text)}</span>`:''}</div>
 <button class="more" data-i="${i}" aria-expanded="${o}">${o?'정보 접기 ▴':'정보 보기 ▾'}</button>
 <dl><dt>반 마리</dt><dd>${won(s.half)}</dd><dt>한 마리</dt><dd>${won(s.whole)}</dd><dt>1인분</dt><dd>${won(s.solo)}</dd><dt>자리</dt><dd>${val(s.seat)}</dd><dt>쉬는 시간</dt><dd>${val(s.breakText)}</dd><dt>확인</dt><dd>${s.checked}</dd></dl>
-<div class="ask">몇 명이면 뭐 시켜요:${[2,3,4].map(n=>`<button data-a="${i}" data-n="${n}"${asking.has(i)?' disabled':''}>${n}명</button>`).join('')}${answer[i]?`<span class="ans${answer[i].err?' err':''}">${esc(answer[i].text)}</span>`:''}</div></article>`;
+<div class="ask">몇 명이면 뭐 시켜요:${[2,3,4,5].map(n=>`<button data-a="${i}" data-n="${n}"${asking.has(i)?' disabled':''}>${n}명</button>`).join('')}${answer[i]?`<span class="ans${answer[i].err?' err':''}">${esc(answer[i].text)}</span>`:''}</div></article>`;
  }).join('');
 }
 // "지금 줄" 버튼: 누르면 Supabase waits 표에 한 줄 추가 (가게 번호 · 없음/조금/많음, 시각은 표가 채움)
