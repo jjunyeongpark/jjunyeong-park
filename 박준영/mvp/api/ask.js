@@ -3,7 +3,7 @@
 // 키는 코드에 넣지 않습니다: Vercel > Settings > Environment Variables 의 GEMINI_API_KEY 를 읽습니다.
 const SUPABASE_URL = 'https://wubfhugeapcjtiyyiysm.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_VQgbNCND6hKQVCEXk3XUfA_CBBXWouO'; // 공개용 키 (v0.html과 같음, RLS로 읽기만)
-const MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+const MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 
 const INSTRUCTION = `- 역할: 광주 유동 오리탕 골목 가게를 안내하는 직원. 문장은 "~해요"로 끝내고 느낌표는 쓰지 않는다.
 - 넘겨 줄 자료: 고른 가게의 name · price_half(반 마리 가격) · price_whole(한 마리 가격) · price_solo(1인분 가격) · amenities(이용 편의)와 사람 수. null은 모르는 값이다.
