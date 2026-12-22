@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>무등산 춘설 트레일</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f5f0;--card:#fff;--ink:#1f2328;--muted:#5f6670;--line:#e1e3da;--accent:#2e6a46;--route:#d9480f;--fill:#2e6a4622}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15181a;--card:#1e2225;--ink:#eceff1;--muted:#a3abb3;--line:#30363b;--accent:#7cc39c;--route:#ff8a4c;--fill:#7cc39c22}}
+:root[data-theme="dark"]{--bg:#15181a;--card:#1e2225;--ink:#eceff1;--muted:#a3abb3;--line:#30363b;--accent:#7cc39c;--route:#ff8a4c;--fill:#7cc39c22}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans KR',system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 32px}
+h1{margin:0 0 4px;font-size:26px;font-weight:800;letter-spacing:-.5px}header p{margin:0;color:var(--muted);font-size:14px}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:110px}
+.stat b{display:block;font-size:20px;color:var(--accent)}.stat span{font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:1fr 340px;gap:16px}@media (max-width:860px){.grid{grid-template-columns:1fr}}
+#map{height:560px;border-radius:14px;border:1px solid var(--line);overflow:hidden}@media (max-width:860px){#map{height:420px}}
+.list{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 0}
+.item{display:flex;gap:12px;padding:12px 16px;cursor:pointer;border-bottom:1px solid var(--line)}.item:last-child{border-bottom:0}
+.num{flex:0 0 30px;height:30px;border-radius:50%;background:var(--route);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:14px}
+.num.end{background:var(--accent)}.item h3{margin:0;font-size:15px}.item .s{font-size:12px;color:var(--accent);font-weight:600}.item p{margin:3px 0 0;font-size:13px;color:var(--muted)}
+.leg{padding:0 16px 0 58px;font-size:12px;color:var(--muted);margin:-4px 0 4px}
+.pin{width:30px;height:30px;border-radius:50%;color:#fff;font:800 14px 'Noto Sans KR',sans-serif;display:flex;align-items:center;justify-content:center;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.prof{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.prof h2{margin:0 0 8px;font-size:15px}#svg{width:100%;height:auto;display:block}
+.note{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:13px;color:var(--muted);line-height:1.6}.note b{color:var(--ink)}
+</style></head><body><div class="wrap">
+<header><h1>무등산 춘설 트레일</h1><p>증심사지구 순환 트레일 러닝 — 바람재·토끼등 능선을 돌고, 의재미술관에서 춘설차로 마무리</p></header>
+<div class="stats">
+<div class="stat"><b id="s-d"></b><span>총 거리 (순환)</span></div>
+<div class="stat"><b id="s-g"></b><span>누적 오르막 (추정)</span></div>
+<div class="stat"><b id="s-h"></b><span>최저 → 최고 해발</span></div>
+<div class="stat"><b>50~70분</b><span>트레일 러닝 (추정)</span></div></div>
+<div class="grid"><div id="map"></div><div class="list" id="list"></div></div>
+<div class="prof"><h2>고도 그래프</h2><svg id="svg" viewBox="0 0 1000 220" role="img" aria-label="고도 그래프"></svg></div>
+<div class="note">
+<b>출처</b> · 지점 위치: OpenStreetMap (Nominatim) · 경로·거리: OpenStreetMap 도보 경로 계산(FOSSGIS) · 고도: SRTM 30m (OpenTopoData) — 실제 등산로·고도와 차이가 날 수 있음 · 조회 2026-11-16<br>
+<b>주의</b> · 탐방로 통제 구간과 일출·일몰 시각은 출발 전에 국립공원공단 무등산국립공원 공지에서 확인해야 합니다 (미확인). 바람재 오르막이 가파르므로 초보자는 걸어서 오르는 것을 권합니다.
+</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const D={"stops":[{"n":"증심교 (증심사지구 탐방로 입구)","ll":[35.13134,126.96356],"d":0,"e":160,"desc":"출발 · 증심사길을 따라 천천히 워밍업"},{"n":"바람재","ll":[35.1383,126.97727],"d":1673,"e":467,"desc":"오르막 끝 · 1분 동안 깊게 숨 고르기"},{"n":"토끼등","ll":[35.13129,126.9769],"d":2660,"e":458,"desc":"능선 쉼터 · 물 마시고 다리 풀기"},{"n":"의재미술관 (춘설차)","ll":[35.12918,126.96745],"d":4897,"e":195,"desc":"하산 후 춘설차 한 잔 (미술관 카페 운영시간은 미확인)"},{"n":"증심교 (도착)","ll":[35.13134,126.96356],"d":5356,"e":160,"desc":"도착 · 쿨다운 스트레칭"}],"geom":[[35.131343,126.963562],[35.131387,126.963476],[35.131449,126.963291],[35.131476,126.963603],[35.131505,126.963952],[35.131557,126.964116],[35.131628,126.964224],[35.131721,126.964308],[35.131928,126.964708],[35.131912,126.965045],[35.13202,126.965287],[35.132217,126.9655],[35.132251,126.965609],[35.13237,126.965785],[35.132373,126.966014],[35.132268,126.966465],[35.132242,126.966575],[35.132338,126.96683],[35.132341,126.966978],[35.132304,126.967234],[35.132179,126.967573],[35.132182,126.968011],[35.13221,126.968118],[35.132291,126.968219],[35.132301,126.968426],[35.132418,126.96859],[35.132452,126.968842],[35.132938,126.969955],[35.133021,126.970174],[35.133053,126.970842],[35.133209,126.971121],[35.133282,126.971304],[35.133308,126.971674],[35.133367,126.971956],[35.133496,126.97215],[35.13369,126.972467],[35.134117,126.972838],[35.134169,126.972923],[35.134245,126.973192],[35.134411,126.973325],[35.134557,126.973521],[35.134664,126.973774],[35.134696,126.974168],[35.134868,126.974563],[35.135413,126.975171],[35.135701,126.975829],[35.13577,126.975976],[35.135892,126.976137],[35.136122,126.976264],[35.136368,126.976228],[35.136551,126.976319],[35.136767,126.976485],[35.137088,126.976803],[35.137387,126.977019],[35.13784,126.977199],[35.138276,126.977296],[35.13829,126.977302],[35.138276,126.977296],[35.138183,126.977392],[35.138059,126.977479],[35.13788,126.9777],[35.137746,126.977814],[35.137624,126.977859],[35.137471,126.977856],[35.137076,126.977547],[35.136916,126.977518],[35.136772,126.977603],[35.136511,126.977882],[35.136241,126.978064],[35.135513,126.978152],[35.134803,126.978081],[35.134506,126.978091],[35.134093,126.978266],[35.133527,126.978435],[35.133015,126.978663],[35.132441,126.978718],[35.132102,126.978705],[35.131854,126.978647],[35.131755,126.978593],[35.131699,126.978563],[35.131397,126.978273],[35.13118,126.977969],[35.131086,126.977772],[35.130911,126.977659],[35.131031,126.977036],[35.13111,126.976807],[35.131031,126.977036],[35.130911,126.977659],[35.131086,126.977772],[35.13118,126.977969],[35.131397,126.978273],[35.131699,126.978563],[35.131755,126.978593],[35.131965,126.978012],[35.132145,126.977701],[35.132378,126.977389],[35.132703,126.977094],[35.13304,126.976193],[35.133233,126.975555],[35.13326,126.974997],[35.133426,126.974353],[35.133396,126.97387],[35.133365,126.973559],[35.133268,126.973146],[35.133251,126.972486],[35.133496,126.97215],[35.133367,126.971956],[35.133308,126.971674],[35.133282,126.971304],[35.133209,126.971121],[35.133053,126.970842],[35.133021,126.970174],[35.132938,126.969955],[35.132452,126.968842],[35.132418,126.96859],[35.132301,126.968426],[35.132291,126.968219],[35.13221,126.968118],[35.132182,126.968011],[35.132179,126.967573],[35.132304,126.967234],[35.132341,126.966978],[35.132338,126.96683],[35.132242,126.966575],[35.132268,126.966465],[35.132373,126.966014],[35.13237,126.965785],[35.132251,126.965609],[35.132217,126.9655],[35.13202,126.965287],[35.131912,126.965045],[35.131928,126.964708],[35.131721,126.964308],[35.131628,126.964224],[35.131557,126.964116],[35.131505,126.963952],[35.131476,126.963603],[35.131449,126.963291],[35.131387,126.963476],[35.131299,126.963649],[35.13121,126.96397],[35.1312,126.9642],[35.13117,126.96427],[35.131098,126.96441],[35.1309,126.96453],[35.13055,126.964852],[35.130485,126.964856],[35.13043,126.96491],[35.13034,126.96496],[35.12989,126.96544],[35.12982,126.96561],[35.129746,126.965796],[35.12982,126.966033],[35.129795,126.96632],[35.12977,126.96661],[35.12971,126.96674],[35.129531,126.966991],[35.129391,126.967137],[35.129247,126.967215],[35.129119,126.967285],[35.129247,126.967215],[35.129391,126.967137],[35.129531,126.966991],[35.12971,126.96674],[35.12977,126.96661],[35.129795,126.96632],[35.12982,126.966033],[35.129746,126.965796],[35.12982,126.96561],[35.12989,126.96544],[35.13034,126.96496],[35.13043,126.96491],[35.130485,126.964856],[35.13055,126.964852],[35.1309,126.96453],[35.131098,126.96441],[35.13117,126.96427],[35.1312,126.9642],[35.13121,126.96397],[35.131299,126.963649],[35.131343,126.963562]],"legs":[1673,987,2237,459],"dist":5356,"elev":[{"d":0,"e":160},{"d":60,"e":163},{"d":120,"e":167},{"d":180,"e":173},{"d":240,"e":183},{"d":300,"e":188},{"d":360,"e":195},{"d":420,"e":207},{"d":480,"e":211},{"d":540,"e":218},{"d":600,"e":245},{"d":660,"e":245},{"d":720,"e":251},{"d":780,"e":262},{"d":840,"e":274},{"d":900,"e":279},{"d":960,"e":298},{"d":1020,"e":305},{"d":1080,"e":313},{"d":1140,"e":326},{"d":1200,"e":363},{"d":1260,"e":363},{"d":1320,"e":386},{"d":1380,"e":399},{"d":1440,"e":411},{"d":1500,"e":434},{"d":1560,"e":445},{"d":1620,"e":456},{"d":1680,"e":467},{"d":1740,"e":471},{"d":1800,"e":456},{"d":1860,"e":450},{"d":1920,"e":459},{"d":1980,"e":451},{"d":2040,"e":453},{"d":2100,"e":453},{"d":2160,"e":452},{"d":2220,"e":454},{"d":2280,"e":457},{"d":2340,"e":453},{"d":2400,"e":455},{"d":2460,"e":459},{"d":2520,"e":458},{"d":2580,"e":456},{"d":2640,"e":458},{"d":2700,"e":456},{"d":2760,"e":458},{"d":2820,"e":459},{"d":2880,"e":442},{"d":2940,"e":435},{"d":3000,"e":424},{"d":3060,"e":389},{"d":3120,"e":389},{"d":3180,"e":369},{"d":3240,"e":360},{"d":3300,"e":345},{"d":3360,"e":322},{"d":3420,"e":309},{"d":3480,"e":291},{"d":3540,"e":276},{"d":3600,"e":271},{"d":3660,"e":251},{"d":3720,"e":245},{"d":3780,"e":228},{"d":3840,"e":228},{"d":3900,"e":212},{"d":3960,"e":211},{"d":4020,"e":205},{"d":4080,"e":192},{"d":4140,"e":187},{"d":4200,"e":178},{"d":4260,"e":172},{"d":4320,"e":165},{"d":4380,"e":159},{"d":4440,"e":162},{"d":4500,"e":166},{"d":4560,"e":182},{"d":4620,"e":187},{"d":4680,"e":187},{"d":4740,"e":187},{"d":4800,"e":197},{"d":4860,"e":195},{"d":4920,"e":195},{"d":4980,"e":196},{"d":5040,"e":187},{"d":5100,"e":187},{"d":5160,"e":184},{"d":5220,"e":175},{"d":5280,"e":166},{"d":5340,"e":162},{"d":5353,"e":160}],"gain":377,"max":471,"min":159};
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+document.getElementById('s-d').textContent=(D.dist/1000).toFixed(2)+'km';
+document.getElementById('s-g').textContent='+'+D.gain+'m';
+document.getElementById('s-h').textContent=D.min+' → '+D.max+'m';
+const map=L.map('map',{scrollWheelZoom:false,zoomAnimation:false,fadeAnimation:false,markerZoomAnimation:false});
+const topo=L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'&copy; OpenStreetMap contributors, SRTM | &copy; OpenTopoMap (CC-BY-SA)'});
+const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'});
+topo.addTo(map);L.control.layers({'등고선 지도':topo,'일반 지도':osm}).addTo(map);
+L.polyline(D.geom,{color:'#fff',weight:9,opacity:.9}).addTo(map);
+const line=L.polyline(D.geom,{color:css('--route')||'#d9480f',weight:5}).addTo(map);
+map.fitBounds(line.getBounds(),{padding:[30,30],animate:false});
+const refit=()=>{map.invalidateSize();map.fitBounds(line.getBounds(),{padding:[30,30],animate:false});};window.addEventListener("load",refit);let rt;new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(refit,150);}).observe(document.getElementById("map"));
+const list=document.getElementById('list');
+D.stops.forEach((s,i)=>{
+  const end=i===D.stops.length-1;
+  const label=end?'↺':String(i+1);
+  const color=(i===0||end)?css('--accent'):css('--route');
+  let m=null;
+  if(!end){m=L.marker(s.ll,{icon:L.divIcon({className:'',html:'<div class="pin" style="background:'+color+'">'+label+'</div>',iconSize:[30,30],iconAnchor:[15,15]})}).addTo(map)
+    .bindPopup('<b>'+label+'. '+s.n+'</b><br>해발 약 '+s.e+'m · '+(s.d/1000).toFixed(2)+'km 지점<br>'+s.desc).bindTooltip(s.n,{direction:'top',offset:[0,-14]});}
+  const el=document.createElement('div');el.className='item';
+  el.innerHTML='<div class="num '+((i===0||end)?'end':'')+'">'+label+'</div><div><h3>'+s.n+'</h3><div class="s">해발 약 '+s.e+'m · '+(s.d/1000).toFixed(2)+'km</div><p>'+s.desc+'</p></div>';
+  el.onclick=()=>{map.setView(s.ll,16);if(m)m.openPopup();};
+  list.appendChild(el);
+  if(i<D.legs.length){const lg=document.createElement('div');lg.className='leg';lg.textContent='↓ '+D.legs[i]+'m';list.appendChild(lg);}
+});
+const svg=document.getElementById('svg'),W=1000,H=220,pl=48,pr=12,pt=14,pb=28;
+const x=d=>pl+(W-pl-pr)*d/D.dist, lo=Math.floor(D.min/100)*100, hi=Math.ceil(D.max/100)*100, y=e=>pt+(H-pt-pb)*(1-(e-lo)/(hi-lo));
+let s='';
+for(let e=lo;e<=hi;e+=100){s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y(e)+'" y2="'+y(e)+'" stroke="'+css('--line')+'"/><text x="'+(pl-6)+'" y="'+(y(e)+4)+'" font-size="12" text-anchor="end" fill="'+css('--muted')+'">'+e+'m</text>';}
+for(let k=0;k<=Math.floor(D.dist/1000);k++){s+='<text x="'+x(k*1000)+'" y="'+(H-8)+'" font-size="12" text-anchor="middle" fill="'+css('--muted')+'">'+k+'km</text>';}
+const pts=D.elev.map(p=>x(p.d)+','+y(p.e)).join(' ');
+s+='<polygon points="'+x(0)+','+y(lo)+' '+pts+' '+x(D.dist)+','+y(lo)+'" fill="'+css('--fill')+'"/>';
+s+='<polyline points="'+pts+'" fill="none" stroke="'+css('--route')+'" stroke-width="2.5"/>';
+D.stops.forEach((st,i)=>{if(i===D.stops.length-1)return;s+='<circle cx="'+x(st.d)+'" cy="'+y(st.e)+'" r="10" fill="'+(i===0?css('--accent'):css('--route'))+'" stroke="#fff" stroke-width="2"/><text x="'+x(st.d)+'" y="'+(y(st.e)+4)+'" font-size="11" font-weight="800" text-anchor="middle" fill="#fff">'+(i+1)+'</text>';});
+svg.innerHTML=s;
+</script></body></html>

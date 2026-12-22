@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>오월 돌봄길 지도</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1f2328;--muted:#5f6670;--line:#e4e0d6;--accent:#2f6b4f;--route:#2f6b4f;--via:#7aa6c2;--mark:#c0392b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16181b;--card:#1f2226;--ink:#eceff1;--muted:#a3abb3;--line:#30353b;--accent:#7cc39c;--route:#7cc39c;--via:#8fb8d4;--mark:#e5735f}}
+:root[data-theme="dark"]{--bg:#16181b;--card:#1f2226;--ink:#eceff1;--muted:#a3abb3;--line:#30353b;--accent:#7cc39c;--route:#7cc39c;--via:#8fb8d4;--mark:#e5735f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans KR',system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 32px}
+header h1{margin:0 0 4px;font-size:26px;font-weight:800;letter-spacing:-.5px}
+header p{margin:0;color:var(--muted);font-size:14px}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:110px}
+.stat b{display:block;font-size:20px;color:var(--accent)}.stat span{font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:1fr 360px;gap:16px}
+@media (max-width:860px){.grid{grid-template-columns:1fr}}
+#map{height:620px;border-radius:14px;border:1px solid var(--line);overflow:hidden}
+@media (max-width:860px){#map{height:440px}}
+.list{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 0;max-height:620px;overflow:auto}
+.item{display:flex;gap:12px;padding:12px 16px;cursor:pointer;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}.item:hover{background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.num{flex:0 0 30px;height:30px;border-radius:50%;background:var(--mark);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:14px}
+.num.via{background:var(--via)}.num.end{background:var(--accent)}
+.item h3{margin:0;font-size:15px}.item .s{font-size:12px;color:var(--accent);font-weight:600}
+.item p{margin:3px 0 0;font-size:13px;color:var(--muted)}
+.leg{padding:0 16px 0 58px;font-size:12px;color:var(--muted);margin:-4px 0 4px}
+.pin{width:30px;height:30px;border-radius:50%;color:#fff;font:800 14px 'Noto Sans KR',sans-serif;display:flex;align-items:center;justify-content:center;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.note{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:13px;color:var(--muted);line-height:1.6}
+.note b{color:var(--ink)}
+</style></head><body><div class="wrap">
+<header><h1>오월 돌봄길 · 5.18km</h1><p>5·18 사적지를 1분씩 멈추며 걷고 달리는 새벽 코스 — 5·18민주광장 출발, 양동시장 도착</p></header>
+<div class="stats"><div class="stat"><b id="dist"></b><span>총 거리 (도보 경로)</span></div><div class="stat"><b>6곳</b><span>5·18 사적지 멈춤</span></div><div class="stat"><b>05:18</b><span>출발 시각 (제안)</span></div><div class="stat"><b>약 70분</b><span>걷기 기준 (추정)</span></div></div>
+<div class="grid"><div id="map"></div><div class="list" id="list"></div></div>
+<div class="note">
+<b>출처</b> · 사적지 이름·번호: 광주광역시 5·18 사적지 소개 (gwangju.go.kr/518, 조회 2026-11-16, 원문 확인) · 위치: 카카오맵 검색 좌표 · 경로·거리: OpenStreetMap 도보 경로 계산(FOSSGIS) — 실제 길과 수십 m 차이가 날 수 있음<br>
+<b>기존 코스와 차이</b> · 광주시 '소년의 길'(기록관·YMCA·적십자병원·상무관·전일빌딩)과 겹치지 않는 사적지로 구성했습니다. 출발점 민주광장만 같습니다.<br>
+<b>주의</b> · 새벽에는 시설 안에 들어갈 수 없으므로 바깥에서 멈춥니다. 추모 공간이므로 조용히 이동합니다.
+</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const D={"stops":[{"n":"5·18민주광장","s":"사적 5-2호","ll":[35.14753,126.919839],"via":false,"d":"출발 · 새벽 5시 18분. 다 함께 1분 묵념 후 출발"},{"n":"녹두서점 옛터","s":"사적 8호","ll":[35.150048,126.921636],"via":false,"d":"1분 멈춤"},{"n":"고 홍남순 변호사 가옥","s":"사적 29호","ll":[35.151013,126.919616],"via":false,"d":"1분 멈춤"},{"n":"광주YWCA 옛터","s":"사적 6호","ll":[35.148838,126.91885],"via":false,"d":"1분 멈춤 · 이후 금남로를 따라 남쪽으로"},{"n":"남동성당","s":"사적 25호","ll":[35.14439,126.920926],"via":false,"d":"1분 멈춤 · 이후 광주천으로 내려감"},{"n":"광주천 산책로","s":"","ll":[35.1405,126.9172],"via":true,"d":"쿨다운 구간 · 물소리 들으며 천천히 걷기"},{"n":"광주공원","s":"사적 20호","ll":[35.146888,126.909217],"via":false,"d":"1분 멈춤 · 공식 명칭: 광주공원광장 - 시민군 편성지"},{"n":"광주양동시장","s":"사적 19호","ll":[35.154576,126.901999],"via":false,"d":"도착 · 시장에서 아침 식사로 마무리"}],"geom":[[35.147751,126.91992],[35.147813,126.920078],[35.147865,126.9202],[35.147899,126.920264],[35.147935,126.920286],[35.147971,126.920282],[35.148004,126.920273],[35.148303,126.920063],[35.148489,126.919933],[35.148667,126.919799],[35.148726,126.919877],[35.149377,126.92073],[35.149699,126.921252],[35.149801,126.92143],[35.149875,126.921595],[35.149905,126.921554],[35.150022,126.921674],[35.149905,126.921554],[35.150248,126.921057],[35.150408,126.92082],[35.150793,126.920229],[35.150815,126.920196],[35.15102,126.91988],[35.151226,126.919551],[35.151122,126.919551],[35.151089,126.919545],[35.15106,126.919525],[35.15106,126.919525],[35.150958,126.919429],[35.150933,126.9194],[35.150821,126.919273],[35.15063,126.919045],[35.150087,126.919776],[35.149971,126.919638],[35.149932,126.91962],[35.149706,126.919289],[35.14953,126.919067],[35.149487,126.919118],[35.149349,126.919255],[35.149249,126.919372],[35.14885,126.918836],[35.148733,126.918679],[35.148327,126.918121],[35.148258,126.91804],[35.148242,126.918065],[35.148139,126.918222],[35.147984,126.918459],[35.147903,126.918569],[35.147833,126.918656],[35.147765,126.918718],[35.147696,126.918768],[35.147686,126.918775],[35.147605,126.918817],[35.147419,126.91887],[35.147301,126.918866],[35.147209,126.91884],[35.147076,126.918767],[35.14701,126.918709],[35.146938,126.918624],[35.146856,126.918513],[35.146849,126.918504],[35.146836,126.91853],[35.146782,126.918636],[35.146763,126.918617],[35.146727,126.918655],[35.146685,126.918681],[35.146654,126.918586],[35.146649,126.918569],[35.145799,126.91895],[35.145805,126.918973],[35.145835,126.919076],[35.145851,126.919134],[35.145872,126.9192],[35.14511,126.919538],[35.145077,126.919562],[35.145056,126.919597],[35.145047,126.919645],[35.145061,126.919712],[35.14526,126.920207],[35.145472,126.920731],[35.145431,126.920758],[35.145368,126.920799],[35.145305,126.920839],[35.145284,126.920853],[35.145219,126.92069],[35.145066,126.920913],[35.144835,126.921173],[35.144683,126.921328],[35.144612,126.921296],[35.144586,126.921284],[35.144592,126.921265],[35.144592,126.921233],[35.144579,126.921169],[35.144471,126.920881],[35.144579,126.921169],[35.144592,126.921233],[35.144592,126.921265],[35.144586,126.921284],[35.144397,126.921196],[35.144384,126.921235],[35.144358,126.921319],[35.144338,126.921384],[35.14433,126.921412],[35.143358,126.92097],[35.143354,126.92087],[35.142771,126.92059],[35.142693,126.920562],[35.142643,126.920543],[35.142592,126.920536],[35.142468,126.92053],[35.142372,126.92027],[35.142264,126.919996],[35.142194,126.919811],[35.142117,126.919626],[35.141944,126.919191],[35.141721,126.918594],[35.141704,126.918547],[35.141629,126.918344],[35.141426,126.917812],[35.141396,126.917748],[35.141157,126.917227],[35.14081,126.91753],[35.140559,126.917742],[35.140521,126.917672],[35.140332,126.917346],[35.140521,126.917672],[35.140559,126.917742],[35.14081,126.91753],[35.141157,126.917227],[35.141414,126.917023],[35.141612,126.916866],[35.141877,126.916638],[35.142024,126.91651],[35.142187,126.916363],[35.14234,126.916205],[35.142475,126.916054],[35.142636,126.915878],[35.142843,126.915636],[35.143153,126.915285],[35.143192,126.91524],[35.143266,126.915149],[35.143594,126.914753],[35.14411,126.91409],[35.144328,126.913754],[35.144416,126.913627],[35.144538,126.913462],[35.144623,126.913355],[35.144721,126.913246],[35.144889,126.9131],[35.144747,126.912897],[35.144759,126.912792],[35.144819,126.912549],[35.144872,126.912405],[35.144922,126.912227],[35.145095,126.911611],[35.144922,126.91136],[35.144837,126.911213],[35.144808,126.911151],[35.144773,126.911049],[35.144766,126.910995],[35.144769,126.910898],[35.144782,126.910821],[35.14478,126.910782],[35.144767,126.910714],[35.144741,126.910605],[35.144725,126.910549],[35.144832,126.910504],[35.14494,126.910449],[35.145064,126.910381],[35.145215,126.910279],[35.145323,126.910141],[35.145467,126.909913],[35.145657,126.909842],[35.145743,126.909732],[35.145823,126.909653],[35.14588,126.909619],[35.145913,126.909615],[35.145944,126.909621],[35.146011,126.90965],[35.146066,126.909683],[35.146151,126.909716],[35.146226,126.909733],[35.146413,126.909771],[35.146476,126.909785],[35.146514,126.909808],[35.146588,126.909887],[35.146692,126.910036],[35.146747,126.91013],[35.146797,126.910199],[35.146881,126.91028],[35.14681,126.910105],[35.146777,126.909977],[35.146706,126.909671],[35.146732,126.90964],[35.146861,126.909524],[35.146932,126.909465],[35.146908,126.909353],[35.146895,126.909216],[35.146908,126.909353],[35.147001,126.909275],[35.147214,126.909639],[35.14722,126.909668],[35.147288,126.909676],[35.147337,126.909691],[35.147416,126.909732],[35.147467,126.909764],[35.147527,126.909814],[35.147676,126.909982],[35.147725,126.910061],[35.147755,126.910018],[35.14781,126.909932],[35.147836,126.909887],[35.147917,126.910015],[35.147945,126.910067],[35.148057,126.91029],[35.148949,126.909566],[35.149044,126.909479],[35.149381,126.909171],[35.149658,126.9089],[35.149897,126.908654],[35.150138,126.908379],[35.150214,126.908283],[35.150284,126.908193],[35.150733,126.907579],[35.151018,126.907211],[35.151209,126.906964],[35.15136,126.906742],[35.151793,126.906118],[35.151938,126.905908],[35.152469,126.90514],[35.152811,126.904643],[35.152865,126.904565],[35.152944,126.90446],[35.153456,126.903746],[35.153957,126.903055],[35.154345,126.902511],[35.154652,126.902079]],"legs":[367,270,352,847,771,1349,1253],"dist":5209};
+document.getElementById('dist').textContent=(D.dist/1000).toFixed(2)+'km';
+const css=getComputedStyle(document.documentElement);
+const map=L.map('map',{scrollWheelZoom:false,zoomAnimation:false,fadeAnimation:false,markerZoomAnimation:false});
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
+L.polyline(D.geom,{color:'#ffffff',weight:9,opacity:.9}).addTo(map);
+const line=L.polyline(D.geom,{color:css.getPropertyValue('--route').trim()||'#2f6b4f',weight:5,opacity:.95}).addTo(map);
+map.fitBounds(line.getBounds(),{padding:[30,30],animate:false});
+const refit=()=>{map.invalidateSize();map.fitBounds(line.getBounds(),{padding:[30,30],animate:false});};window.addEventListener("load",refit);let rt;new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(refit,150);}).observe(document.getElementById("map"));
+let k=0;const markers=[];const list=document.getElementById('list');
+D.stops.forEach((s,i)=>{
+  const end=i===D.stops.length-1, start=i===0;
+  const label=s.via?'~':String(++k);
+  const color=s.via?css.getPropertyValue('--via'):(start||end)?css.getPropertyValue('--accent'):css.getPropertyValue('--mark');
+  const icon=L.divIcon({className:'',html:'<div class="pin" style="background:'+color.trim()+'">'+label+'</div>',iconSize:[30,30],iconAnchor:[15,15]});
+  const m=L.marker(s.ll,{icon}).addTo(map).bindPopup('<b>'+label+'. '+s.n+'</b>'+(s.s?'<br><span style="color:#2f6b4f">'+s.s+'</span>':'')+'<br>'+s.d);
+  m.bindTooltip(s.n,{direction:'top',offset:[0,-14]});
+  markers.push(m);
+  const el=document.createElement('div');el.className='item';
+  el.innerHTML='<div class="num '+(s.via?'via':(start||end)?'end':'')+'">'+label+'</div><div><h3>'+s.n+'</h3>'+(s.s?'<div class="s">'+s.s+'</div>':'')+'<p>'+s.d+'</p></div>';
+  el.onclick=()=>{map.setView(s.ll,17);m.openPopup();};
+  list.appendChild(el);
+  if(i<D.legs.length){const lg=document.createElement('div');lg.className='leg';lg.textContent='↓ '+D.legs[i]+'m';list.appendChild(lg);}
+});
+</script></body></html>

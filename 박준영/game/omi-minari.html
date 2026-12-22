@@ -1,0 +1,352 @@
+<title>오미 미나리 받기</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap">
+<style>
+/* Layout: one column — HUD strip, game board (3:4), short how-to. Board is a 평상-like field under falling 미나리. */
+:root {
+  --bg: #F4F6EE;          /* pale minari-washed paper */
+  --fg: #1F2A22;
+  --muted: #5E6B5F;
+  --minari: #3E8E4A;      /* 미나리 초록 */
+  --minari-soft: #DCEBD6;
+  --deulkkae: #D9C3A0;    /* 들깨 베이지 */
+  --deulkkae-deep: #A9895C;
+  --board: #FBFCF7;
+  --board-line: #E3E8DA;
+  --stone: #8A8F8A;
+  --danger: #C2523F;
+  --omi-line: #2B3A2F;
+  --font-display: "Jua", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-body: "Gowun Dodum", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121A15; --fg: #E9EFE6; --muted: #9AA89C;
+    --minari: #6CC07A; --minari-soft: #203A27;
+    --deulkkae: #CDB48C; --deulkkae-deep: #B89A6B;
+    --board: #18231C; --board-line: #25332A;
+    --stone: #9AA09A; --danger: #E07A66; --omi-line: #0E1410;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121A15; --fg: #E9EFE6; --muted: #9AA89C;
+  --minari: #6CC07A; --minari-soft: #203A27;
+  --deulkkae: #CDB48C; --deulkkae-deep: #B89A6B;
+  --board: #18231C; --board-line: #25332A;
+  --stone: #9AA09A; --danger: #E07A66; --omi-line: #0E1410;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 15px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 16px;
+  box-sizing: border-box;
+}
+.wrap { max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+header { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+h1 { font-family: var(--font-display); font-weight: 400; font-size: 28px; margin: 0; text-wrap: balance; color: var(--minari); }
+.best { color: var(--muted); font-size: 13px; }
+.hud { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.hud div { background: var(--minari-soft); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; }
+.hud .label { font-size: 12px; color: var(--muted); letter-spacing: 0.02em; }
+.hud .val { font-family: var(--font-display); font-size: 22px; font-variant-numeric: tabular-nums; }
+.hud .hearts { color: var(--danger); letter-spacing: 2px; }
+.stage { position: relative; width: min(100%, calc((100dvh - 240px) * 0.75)); min-width: 240px; max-width: 100%; margin: 0 auto; aspect-ratio: 3 / 4; }
+canvas { display: block; width: 100%; height: 100%; border-radius: 14px; touch-action: none; background: var(--board); outline: 1px solid var(--board-line); }
+.overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 24px; border-radius: 14px; background: color-mix(in srgb, var(--board) 86%, transparent); }
+.overlay[hidden] { display: none; }
+.bubble { font-family: var(--font-display); font-size: 21px; line-height: 1.35; max-width: 18em; text-wrap: balance; background: var(--board); border: 2px solid var(--minari); border-radius: 16px; padding: 12px 16px; }
+.sub { color: var(--muted); font-size: 14px; line-height: 1.5; }
+button { font-family: var(--font-display); font-size: 20px; color: #fff; background: var(--minari); border: 0; border-radius: 999px; padding: 10px 28px; cursor: pointer; }
+button:hover { filter: brightness(1.06); }
+button:focus-visible { outline: 3px solid var(--deulkkae-deep); outline-offset: 3px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; color: var(--muted); font-size: 13px; justify-content: center; }
+.legend b { color: var(--fg); font-weight: 400; font-family: var(--font-display); }
+footer { color: var(--muted); font-size: 12px; text-align: center; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>오미 미나리 받기</h1>
+    <span class="best" id="best">최고 기록 0개</span>
+  </header>
+  <div class="hud" aria-live="polite">
+    <div><span class="label">받은 미나리</span><span class="val" id="score">0</span></div>
+    <div><span class="label">한 그릇 (10개마다)</span><span class="val" id="bowls">0</span></div>
+    <div><span class="label">남은 목숨</span><span class="val hearts" id="hearts">♥♥♥</span></div>
+  </div>
+  <div class="stage">
+    <canvas id="cv" aria-label="오미가 떨어지는 미나리를 받아먹는 게임 화면"></canvas>
+    <div class="overlay" id="overlay">
+      <div class="bubble" id="bubbleText">오미~ 첫 한 그릇은 미나리부터 콕 받아 볼까요? 🦆</div>
+      <div class="sub" id="subText">손가락이나 마우스로 오미를 좌우로 움직이세요.<br>키보드는 ← → 키.</div>
+      <button id="startBtn" type="button">시작하기</button>
+    </div>
+  </div>
+  <div class="legend">
+    <span><b>미나리</b> +1</span>
+    <span><b>들깨</b> +3</span>
+    <span><b>돌멩이</b> 목숨 −1</span>
+  </div>
+  <footer>수업용 기획안 · 캐릭터 오미는 AX 크리에이티브 6팀 창작</footer>
+</div>
+
+<script>
+(() => {
+  const W = 360, H = 480;
+  const cv = document.getElementById('cv');
+  const ctx = cv.getContext('2d');
+  const $ = id => document.getElementById(id);
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let C = {};
+  function readColors() {
+    const s = getComputedStyle(document.documentElement);
+    ['board','board-line','minari','minari-soft','deulkkae','deulkkae-deep','stone','danger','omi-line','fg','muted']
+      .forEach(k => C[k] = s.getPropertyValue('--' + k).trim());
+  }
+  readColors();
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readColors);
+  new MutationObserver(readColors).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  function resize() {
+    const r = cv.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(r.width * dpr);
+    cv.height = Math.round(r.height * dpr);
+    ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+  }
+  addEventListener('resize', resize);
+  resize();
+
+  let best = 0;
+  try { best = parseInt(localStorage.getItem('omi-minari-best') || '0', 10) || 0; } catch (e) {}
+  const showBest = () => $('best').textContent = '최고 기록 ' + best + '개';
+  showBest();
+
+  const omi = { x: W / 2, tx: W / 2, y: H - 58, face: 1, munch: 0, hurt: 0 };
+  let state = 'ready', items = [], pops = [], score = 0, hearts = 3, t = 0, spawnIn = 0, keys = { l: false, r: false }, last = 0, shake = 0;
+
+  function reset() {
+    items = []; pops = []; score = 0; hearts = 3; t = 0; spawnIn = 0.4;
+    omi.x = omi.tx = W / 2; omi.munch = omi.hurt = 0;
+    updateHud();
+  }
+  function updateHud() {
+    $('score').textContent = score;
+    $('bowls').textContent = Math.floor(score / 10);
+    $('hearts').textContent = '♥'.repeat(hearts) + '♡'.repeat(3 - hearts);
+  }
+
+  function spawn() {
+    const stoneP = Math.min(0.15 + t * 0.004, 0.35);
+    const r = Math.random();
+    const kind = r < stoneP ? 'stone' : r < stoneP + 0.09 ? 'deulkkae' : 'minari';
+    const speed = Math.min(120 + t * 3, 340) * (0.85 + Math.random() * 0.3);
+    items.push({ kind, x: 24 + Math.random() * (W - 48), y: -20, vy: speed, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 2 });
+  }
+
+  function pop(x, y, text, color) { pops.push({ x, y, text, color, life: 0.9 }); }
+
+  function step(dt) {
+    t += dt;
+    if (keys.l) omi.tx -= 320 * dt;
+    if (keys.r) omi.tx += 320 * dt;
+    omi.tx = Math.max(28, Math.min(W - 28, omi.tx));
+    const dx = omi.tx - omi.x;
+    omi.x += dx * Math.min(1, dt * 14);
+    if (Math.abs(dx) > 1) omi.face = dx > 0 ? 1 : -1;
+    omi.munch = Math.max(0, omi.munch - dt);
+    omi.hurt = Math.max(0, omi.hurt - dt);
+    shake = Math.max(0, shake - dt);
+
+    spawnIn -= dt;
+    if (spawnIn <= 0) { spawn(); spawnIn = Math.max(0.36, 0.9 - t * 0.008); }
+
+    for (const it of items) {
+      it.y += it.vy * dt; it.rot += it.vr * dt;
+      const mouthY = omi.y - 30;
+      if (!it.done && Math.abs(it.x - (omi.x + omi.face * 10)) < 34 && it.y > mouthY - 16 && it.y < omi.y + 10) {
+        it.done = true;
+        if (it.kind === 'stone') {
+          hearts--; omi.hurt = 0.6; if (!reduceMotion) shake = 0.25;
+          pop(it.x, mouthY - 10, '앗, 돌!', C.danger);
+        } else {
+          const add = it.kind === 'deulkkae' ? 3 : 1;
+          const before = Math.floor(score / 10);
+          score += add; omi.munch = 0.25;
+          pop(it.x, mouthY - 10, it.kind === 'deulkkae' ? '+3 들깨' : '+1', it.kind === 'deulkkae' ? C['deulkkae-deep'] : C.minari);
+          if (Math.floor(score / 10) > before) pop(W / 2, H / 2 - 40, '한 그릇 뚝딱!', C.minari);
+        }
+        updateHud();
+      }
+      if (it.y > H + 30) it.done = true;
+    }
+    items = items.filter(it => !it.done);
+    for (const p of pops) { p.life -= dt; p.y -= 40 * dt; }
+    pops = pops.filter(p => p.life > 0);
+    if (hearts <= 0) end();
+  }
+
+  // ---------- drawing ----------
+  function drawBoard() {
+    ctx.fillStyle = C.board; ctx.fillRect(0, 0, W, H);
+    // 평상 planks along the bottom
+    ctx.fillStyle = C.deulkkae;
+    ctx.fillRect(0, H - 26, W, 26);
+    ctx.strokeStyle = C['deulkkae-deep']; ctx.lineWidth = 1;
+    for (let x = 0; x < W; x += 40) { ctx.beginPath(); ctx.moveTo(x, H - 26); ctx.lineTo(x, H); ctx.stroke(); }
+    ctx.strokeStyle = C['board-line'];
+    for (let y = 60; y < H - 30; y += 60) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+  }
+
+  function drawMinari(x, y, rot, s = 1) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(rot) * 0.35); ctx.scale(s, s);
+    ctx.strokeStyle = C.minari; ctx.lineWidth = 3; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(0, 16); ctx.quadraticCurveTo(2, 2, 0, -12); ctx.stroke();
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, 2); ctx.lineTo(-8, -6); ctx.moveTo(0, -2); ctx.lineTo(8, -10); ctx.stroke();
+    ctx.fillStyle = C.minari;
+    for (const [lx, ly] of [[-10, -8], [10, -12], [0, -15], [-4, -18], [5, -19]]) {
+      ctx.beginPath(); ctx.ellipse(lx, ly, 4.5, 3, lx * 0.08, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+  function drawDeulkkae(x, y) {
+    ctx.save(); ctx.translate(x, y);
+    ctx.fillStyle = C['deulkkae-deep'];
+    for (const [a, b] of [[-5, 2], [5, 2], [0, -5], [0, 6]]) { ctx.beginPath(); ctx.ellipse(a, b, 4.5, 3.6, 0.4, 0, Math.PI * 2); ctx.fill(); }
+    ctx.fillStyle = C.deulkkae;
+    ctx.beginPath(); ctx.arc(-1, -1, 1.6, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+  function drawStone(x, y, rot) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+    ctx.fillStyle = C.stone;
+    ctx.beginPath();
+    ctx.moveTo(-12, 2); ctx.quadraticCurveTo(-11, -10, 0, -11); ctx.quadraticCurveTo(13, -9, 12, 2);
+    ctx.quadraticCurveTo(10, 11, -1, 10); ctx.quadraticCurveTo(-12, 10, -12, 2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.25)';
+    ctx.beginPath(); ctx.ellipse(-4, -5, 4, 2, -0.4, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawOmi() {
+    const { x, y, face } = omi;
+    const bob = state === 'play' ? Math.sin(t * 10) * 1.2 : 0;
+    ctx.save(); ctx.translate(x, y + bob); ctx.scale(face, 1);
+    ctx.lineWidth = 2.2; ctx.strokeStyle = C['omi-line']; ctx.lineJoin = 'round';
+    // shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.12)';
+    ctx.beginPath(); ctx.ellipse(0, 30, 30, 5, 0, 0, Math.PI * 2); ctx.fill();
+    // feet
+    ctx.fillStyle = '#E9A24B';
+    ctx.beginPath(); ctx.ellipse(-9, 27, 7, 3.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(9, 27, 7, 3.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // body
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath(); ctx.ellipse(0, 6, 28, 22, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // tail
+    ctx.beginPath(); ctx.moveTo(-26, 0); ctx.lineTo(-36, -8); ctx.lineTo(-27, 8); ctx.fill(); ctx.stroke();
+    // apron (들깨 베이지, 세로 점 5개)
+    ctx.fillStyle = C.deulkkae;
+    ctx.beginPath(); ctx.moveTo(-2, -12); ctx.lineTo(16, -12); ctx.lineTo(22, 22); ctx.lineTo(-6, 24); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = C['deulkkae-deep'];
+    for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.arc(8 + i * 0.6, -6 + i * 6.4, 1.7, 0, Math.PI * 2); ctx.fill(); }
+    // head
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath(); ctx.arc(10, -24, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // minari sprig on head
+    ctx.save(); ctx.translate(6, -40); ctx.rotate(-0.3); drawMinari(0, 0, 0, 0.6); ctx.restore();
+    // beak
+    ctx.fillStyle = '#E9A24B';
+    const open = omi.munch > 0 ? 6 : 1.5;
+    ctx.beginPath(); ctx.moveTo(22, -26); ctx.quadraticCurveTo(36, -26 - 2, 36, -24); ctx.lineTo(23, -22); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(23, -21); ctx.quadraticCurveTo(34, -21 + open, 33, -20 + open); ctx.lineTo(22, -19 + open * 0.4); ctx.closePath(); ctx.fill(); ctx.stroke();
+    // eye
+    ctx.fillStyle = C['omi-line'];
+    if (omi.hurt > 0) {
+      ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(10, -31); ctx.lineTo(16, -27); ctx.moveTo(16, -31); ctx.lineTo(10, -27); ctx.stroke();
+    } else if (omi.munch > 0) {
+      ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(14, -28, 3.5, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+    } else {
+      ctx.beginPath(); ctx.arc(14, -28, 2.6, 0, Math.PI * 2); ctx.fill();
+    }
+    // cheek
+    ctx.fillStyle = 'rgba(233,130,110,0.35)';
+    ctx.beginPath(); ctx.ellipse(12, -19, 4, 2.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  function draw() {
+    ctx.save();
+    if (shake > 0) ctx.translate((Math.random() - 0.5) * 6, (Math.random() - 0.5) * 6);
+    drawBoard();
+    for (const it of items) {
+      if (it.kind === 'minari') drawMinari(it.x, it.y, it.rot);
+      else if (it.kind === 'deulkkae') drawDeulkkae(it.x, it.y);
+      else drawStone(it.x, it.y, it.rot);
+    }
+    drawOmi();
+    ctx.textAlign = 'center';
+    for (const p of pops) {
+      ctx.globalAlpha = Math.max(0, Math.min(1, p.life / 0.5));
+      ctx.font = (p.text.length > 4 ? 24 : 20) + 'px Jua, sans-serif';
+      ctx.fillStyle = p.color; ctx.fillText(p.text, p.x, p.y);
+    }
+    ctx.globalAlpha = 1;
+    ctx.restore();
+  }
+
+  function loop(now) {
+    const dt = Math.min(0.05, (now - last) / 1000 || 0);
+    last = now;
+    if (state === 'play') step(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  function start() {
+    reset(); state = 'play';
+    $('overlay').hidden = true;
+    cv.focus?.();
+  }
+  function end() {
+    state = 'over';
+    const bowls = Math.floor(score / 10);
+    if (score > best) { best = score; try { localStorage.setItem('omi-minari-best', String(best)); } catch (e) {} showBest(); }
+    $('bubbleText').textContent = bowls > 0
+      ? '오미~ 미나리 ' + score + '개, 한 그릇 ' + bowls + '개 뚝딱했어요 🦆'
+      : '오미~ 미나리 ' + score + '개! 다음엔 한 그릇 채워 봐요 🦆';
+    $('subText').textContent = '최고 기록 ' + best + '개';
+    $('startBtn').textContent = '다시 하기';
+    $('overlay').hidden = false;
+    $('startBtn').focus();
+  }
+
+  $('startBtn').addEventListener('click', start);
+  function pointerTo(e) {
+    const r = cv.getBoundingClientRect();
+    omi.tx = (e.clientX - r.left) / r.width * W;
+  }
+  cv.addEventListener('pointerdown', e => { pointerTo(e); cv.setPointerCapture?.(e.pointerId); });
+  cv.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons) pointerTo(e); });
+  addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft' || e.key === 'a') { keys.l = true; e.preventDefault(); }
+    if (e.key === 'ArrowRight' || e.key === 'd') { keys.r = true; e.preventDefault(); }
+    if ((e.key === 'Enter' || e.key === ' ') && state !== 'play' && document.activeElement !== $('startBtn')) { e.preventDefault(); start(); }
+  });
+  addEventListener('keyup', e => {
+    if (e.key === 'ArrowLeft' || e.key === 'a') keys.l = false;
+    if (e.key === 'ArrowRight' || e.key === 'd') keys.r = false;
+  });
+
+  // ready screen: a few 미나리 already falling so the first frame shows the game
+  for (let i = 0; i < 4; i++) items.push({ kind: i === 2 ? 'stone' : i === 3 ? 'deulkkae' : 'minari', x: 60 + i * 80, y: 80 + i * 70, vy: 0, rot: i, vr: 0 });
+  requestAnimationFrame(loop);
+})();
+</script>

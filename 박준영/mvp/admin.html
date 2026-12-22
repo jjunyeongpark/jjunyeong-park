@@ -80,6 +80,9 @@
   <h2>채널별 방문 <span class="muted" style="font-weight:400;font-size:12px">— ?ch=당근 처럼 붙인 주소로 들어온 방문 (자동 기록)</span></h2>
   <table><thead><tr><th>채널</th><th style="text-align:right">방문 수</th><th style="text-align:right">방문한 사람</th><th style="text-align:right">식당 누른 사람</th></tr></thead><tbody id="byCh"></tbody></table>
 
+  <h2>팀 사이트(oritang-nine-stores) 채널별 클릭 <span class="muted" style="font-weight:400;font-size:12px">— /go?ch=당근 경유 링크로 넘어간 수 (자동 기록)</span></h2>
+  <table><thead><tr><th>채널</th><th style="text-align:right">클릭 수</th><th>마지막 클릭</th></tr></thead><tbody id="byTeam"></tbody></table>
+
   <h2>식당별 누름 (자동 기록)</h2>
   <table><thead><tr><th>식당</th><th style="text-align:right">누른 횟수</th><th style="text-align:right">누른 사람</th></tr></thead><tbody id="byStore"></tbody></table>
 
@@ -98,7 +101,7 @@ const CH=[
  {k:'band',name:'밴드',who:'양완수',what:'글 읽은 수'},
  {k:'blog',name:'블로그',who:'김여민',what:'조회수'}
 ];
-let DATA={log:[],input:{}},saveTimer=null;
+let DATA={log:[],input:{},team:[]},saveTimer=null;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const getLog=()=>DATA.log, getIn=()=>DATA.input;
 const PW_KEY='omi-admin-pw';
@@ -109,7 +112,7 @@ const setIn=o=>{DATA.input=o;clearTimeout(saveTimer);say('저장 중…');
   .then(r=>{if(!r.ok)throw 0;say('저장됨 · '+new Date().toLocaleTimeString('ko-KR'))}).catch(()=>say('저장 실패 — 다시 입력해 주세요')),700);};
 async function load(){
  try{const r=await fetch('/api/stats',{cache:'no-store',headers:hdr()});if(r.status===401)return false;if(!r.ok)throw 0;const d=await r.json();
-  DATA.log=d.log;if(!saveTimer)DATA.input=d.input;say('서버 기록 불러옴 · '+new Date().toLocaleTimeString('ko-KR')+' (30초마다 새로고침)');}
+  DATA.log=d.log;DATA.team=d.team||[];if(!saveTimer)DATA.input=d.input;say('서버 기록 불러옴 · '+new Date().toLocaleTimeString('ko-KR')+' (30초마다 새로고침)');}
  catch(e){say('서버 기록을 못 불러왔습니다');}
  return true;
 }
@@ -152,6 +155,9 @@ function render(){
  const chs={};visits.forEach(e=>{const c=e.ch||'직접';(chs[c]??={n:0,v:new Set()}).n++;chs[c].v.add(e.vid);});
  const chRows=Object.entries(chs).sort((a,b)=>b[1].n-a[1].n);
  document.getElementById('byCh').innerHTML=chRows.length?chRows.map(([c,o])=>`<tr><td>${esc(c)}</td><td class="n">${o.n}</td><td class="n">${o.v.size}</td><td class="n">${[...o.v].filter(v=>tappers.has(v)).length}</td></tr>`).join(''):`<tr><td colspan="4" class="muted">기록 없음</td></tr>`;
+ const tm={};DATA.team.forEach(e=>{(tm[e.ch]??={n:0,t:''}).n++;if(e.t>tm[e.ch].t)tm[e.ch].t=e.t;});
+ const tmRows=Object.entries(tm).sort((a,b)=>b[1].n-a[1].n);
+ document.getElementById('byTeam').innerHTML=tmRows.length?tmRows.map(([c,o])=>`<tr><td>${esc(c)}</td><td class="n">${o.n}</td><td class="muted">${new Date(o.t).toLocaleString('ko-KR')}</td></tr>`).join('')+`<tr><td><b>합계</b></td><td class="n"><b>${DATA.team.length}</b></td><td></td></tr>`:`<tr><td colspan="3" class="muted">기록 없음</td></tr>`;
 
  const st={};taps.forEach(e=>{(st[e.store]??={n:0,v:new Set()}).n++;st[e.store].v.add(e.vid);});
  const stRows=Object.entries(st).sort((a,b)=>b[1].n-a[1].n);

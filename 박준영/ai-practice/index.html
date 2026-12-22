@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gemini에게 물어보기</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #f5f2ea; color: #1f2733; max-width: 640px; margin: 40px auto; padding: 0 16px; }
+  h1 { font-size: 1.5rem; }
+  textarea { width: 100%; box-sizing: border-box; height: 100px; padding: 12px; font-size: 1rem; border: 1px solid #ccc; border-radius: 8px; }
+  button { margin-top: 8px; padding: 10px 20px; font-size: 1rem; border: 0; border-radius: 8px; background: #2f7a4f; color: #fff; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: default; }
+  #answer { margin-top: 20px; padding: 16px; background: #fff; border-radius: 8px; white-space: pre-wrap; min-height: 40px; }
+</style>
+</head>
+<body>
+  <h1>Gemini에게 물어보기</h1>
+  <textarea id="q" placeholder="질문을 입력하세요"></textarea>
+  <button id="ask">물어보기</button>
+  <div id="answer"></div>
+
+<script>
+  // 이 화면에는 키가 없습니다. 질문만 /api/ask 로 보냅니다.
+  const btn = document.getElementById('ask');
+  const out = document.getElementById('answer');
+
+  btn.addEventListener('click', async () => {
+    const question = document.getElementById('q').value.trim();
+    if (!question) return;
+    btn.disabled = true;
+    out.textContent = '답변을 기다리는 중...';
+    try {
+      const r = await fetch('/api/ask', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question })
+      });
+      const data = await r.json();
+      out.textContent = r.ok ? data.answer : '오류: ' + data.error;
+    } catch (e) {
+      out.textContent = '오류: ' + e.message;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>

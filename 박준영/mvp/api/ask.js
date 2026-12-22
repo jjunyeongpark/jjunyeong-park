@@ -4,6 +4,7 @@
 const SUPABASE_URL = 'https://wubfhugeapcjtiyyiysm.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_VQgbNCND6hKQVCEXk3XUfA_CBBXWouO'; // 공개용 키 (v0.html과 같음, RLS로 읽기만)
 const CACHE = new Map();
+const RESERVE_LINE = '예약제라 미리 예약해야 해요.';
 const MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 
 const INSTRUCTION = `- 역할: 광주 유동 오리탕 골목 가게를 안내하는 직원. 문장은 "~해요"로 끝내고 느낌표는 쓰지 않는다.
@@ -52,7 +53,11 @@ export default async function handler(req, res) {
       }),
     });
     const j = await gr.json();
-    const text = j?.candidates?.[0]?.content?.parts?.map(p => p.text).join('').trim();
+    let text = j?.candidates?.[0]?.content?.parts?.map(p => p.text).join('').trim();
+    // 예약제 가게는 AI가 빠뜨려도 예약 안내 줄을 코드가 꼭 붙인다 (한 번만)
+    if (text && /예약제/.test(rows[0].amenities || '')) {
+      text = text.split('\n').filter(l => !l.includes('예약제라')).join('\n').trim() + '\n' + RESERVE_LINE;
+    }
     if (!gr.ok || !text) console.error('gemini', gr.status, j?.error?.message || j?.candidates?.[0]?.finishReason || 'no text');
     if (gr.status === 429) return res.status(429).json({ ok: false, text: '지금 묻는 사람이 많아요. 1분 뒤 다시 눌러 주세요.' });
     if (!gr.ok || !text) return res.status(502).json({ ok: false, text: '답을 받지 못했어요. 잠시 뒤 다시 눌러 주세요.' });
